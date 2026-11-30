@@ -53,11 +53,11 @@ function itineraryPrompt(p) {
   const interests = (Array.isArray(p.interests) ? p.interests : []).map(i => str(i, 30)).slice(0, 10).join(", ");
   const perPerson = Math.max(1, Math.round(Number(p.perPerson) || 0));
   return `Create 3 trip itineraries for the destination "${dest}" (India-focused app, prices in INR).
-Traveller persona: style ${style}, pace ${pace}, interests: ${interests}. Budget about ₹${perPerson} per person.
+Traveller persona: style ${style}, pace ${pace}, interests: ${interests}. Budget about ₹${perPerson} per person, excluding travel and stay.
 Each itinerary must be 1 or 2 days long and feel different from the others, tuned to this persona.
 Return ONLY a JSON array of exactly 3 objects, no prose and no code fences. Each object has exactly these keys:
 place (specific place name), region (state or country), tags (2 to 5 lowercase strings; include exactly one of adventurous, relaxed, culture, foodie, spiritual; others from trekking, beaches, heritage, food, nightlife, wildlife, spiritual, shopping, road trips, photography),
-days (1 or 2), costPerPerson (integer, INR), emoji (one emoji), blurb (one sentence), plan (one object per day: {"day": number, "title": string, "stops": 3 to 4 short strings}).`;
+days (1 or 2), costPerPerson (integer, INR, for food, entry fees, local transport and activities only: exclude travel to the destination and accommodation), emoji (one emoji), blurb (one sentence), plan (one object per day: {"day": number, "title": string, "stops": 3 to 4 short strings}).`;
 }
 
 export async function POST(request) {

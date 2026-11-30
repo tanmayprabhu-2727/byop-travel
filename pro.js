@@ -64,7 +64,7 @@ function proLockedItin(it){
   const g = placeInfo(it), days = `${it.days} ${it.days === 1 ? "day" : "days"}`;
   return `<div class="phone st-itin">${hdr("#/app/home", esc(it.place))}<main><div class="gx">
     <header class="gx-head"><p class="gx-crumb"><a href="#/app/home">Discover</a><span>/</span>Hidden India</p><h1>${esc(it.place)}</h1>
-      <p class="gx-meta"><span>${esc(it.region)}</span><span>${days}</span><span>~${fmtINR(it.costPerPerson)} per person</span><span>TOURLY Pro</span></p></header>
+      <p class="gx-meta"><span>${esc(it.region)}</span><span>${days}</span><span>~${fmtINR(it.costPerPerson)} per person, ${EXCL}</span><span>TOURLY Pro</span></p></header>
     <div class="ihero gx-photo">${itinPhoto(it)}</div>
     <div class="gx-cols">
       <article class="gx-main">
@@ -75,7 +75,7 @@ function proLockedItin(it){
             <button class="btn gold" type="button" onclick="openCheckout('year')">Unlock Hidden India</button><small>12 offbeat places · from ₹83 a month</small></div></div>
       </article>
       <aside class="gx-side"><div class="gx-card">
-        <div class="gx-price"><b>~${fmtINR(it.costPerPerson)}</b><span>per person, ${days}</span></div>
+        <div class="gx-price"><b>~${fmtINR(it.costPerPerson)}</b><span>per person, ${days}</span><small>Excludes travel and stay.</small></div>
         <dl><div><dt>Collection</dt><dd>Hidden India</dd></div>${g?.days ? `<div><dt>Ideal trip</dt><dd>${esc(g.days)}</dd></div>` : ""}</dl>
         <div class="tags"><span class="tag pro">Pro</span>${it.tags.filter(t => !STYLE_KEYS.includes(t)).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
       </div></aside>
@@ -658,7 +658,7 @@ const TRAILER_SCENES = {
     const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#ff2f7a"); g.addColorStop(.5, "#ff4f63"); g.addColorStop(1, "#ff8a3d"); c.fillStyle = g; c.fillRect(0, 0, W, H);
     c.save(); c.globalAlpha *= .16; cover(c, o.img, W, H, 1.2, .5, .5); c.restore();
     const stops = o.it.plan.reduce((n, d) => n + d.stops.length, 0);
-    const rows = [[`${o.it.days}`, o.it.days === 1 ? "DAY" : "DAYS"], [`₹${Math.round(o.it.costPerPerson * Math.min(1, easeOut(lt / 1.2))).toLocaleString("en-IN")}`, "PER PERSON"], [`${stops}`, "STOPS"]];
+    const rows = [[`${o.it.days}`, o.it.days === 1 ? "DAY" : "DAYS"], [`₹${Math.round(o.it.costPerPerson * Math.min(1, easeOut(lt / 1.2))).toLocaleString("en-IN")}`, "PER PERSON · EXCL. TRAVEL & STAY"], [`${stops}`, "STOPS"]];
     if(o.g) rows.push([shortBest(o.g.best).toUpperCase(), "BEST TIME"]);
     rows.forEach((r, i) => { const a = easeOut((lt - i * .3) / .5); if(a <= 0) return; c.save(); c.globalAlpha *= a; const y = 330 + i * 250 + (1 - a) * 40;
       c.fillStyle = "#fff"; c.font = `${fitFont(c, r[0], 150, W - 100, ANTON)}px ${ANTON}`; c.fillText(r[0], W / 2, y); c.font = `800 28px ${JAK}`; c.fillStyle = "rgba(255,255,255,.85)"; c.fillText(r[1], W / 2, y + 52); c.restore(); });
@@ -842,7 +842,7 @@ function dnaHtml(updated){
   return `<section class="dna-hero"><span class="pro-kick">${updated ? "✨ DNA updated" : "Your travel DNA"}</span><h2>${title}</h2><p>${sub}</p>
       <div class="dna-strip" aria-hidden="true">${D.order.map(k => `<i style="flex:${D.norm[k] / sumN};background:${DNA_COL[k]}"></i>`).join("")}</div><code>${dnaCode(D)}</code></section>
     ${dnaRadar(D.norm, 320)}
-    <div class="dna-facts"><div><b>${D.cost ? fmtINR(D.cost) : "—"}</b><span>Your price sweet spot per person</span></div><div><b>${D.days ? D.days + (D.days === 1 ? " day" : " days") : "—"}</b><span>Your ideal trip length</span></div>
+    <div class="dna-facts"><div><b>${D.cost ? fmtINR(D.cost) : "—"}</b><span>Your price sweet spot per person, excl. travel & stay</span></div><div><b>${D.days ? D.days + (D.days === 1 ? " day" : " days") : "—"}</b><span>Your ideal trip length</span></div>
       <div><b>${D.adv > .5 ? "Thrill-seeker" : D.adv < -.5 ? "Slow traveller" : "Balanced"}</b><span>Adventure vs. calm</span></div><div><b>${D.n}</b><span>Swipes decoded</span></div></div>
     ${D.n < 8 ? `<p class="note">The more you swipe, the sharper this gets. ${D.n ? `${D.n} swipe${D.n === 1 ? "" : "s"} so far, plus your persona.` : "Right now it's built from your persona."}</p>` : ""}
     <button class="btn ghost block" type="button" onclick="dnaCalibrate()">Sharpen it · 10 quick swipes</button>

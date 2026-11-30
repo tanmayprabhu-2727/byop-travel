@@ -995,6 +995,7 @@ const TABS = [
   {key:"budget",    label:"Budget",    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="14" rx="3"/><path d="M2.5 10h19M16 15h2"/><path d="M6 6V4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V6"/></svg>', hash:"#/app/budget"},
   {key:"places",    label:"Places",    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.5s-7-6.3-7-12a7 7 0 0 1 14 0c0 5.7-7 12-7 12z"/><circle cx="12" cy="9.5" r="2.6"/></svg>', hash:"#/app/places"},
   {key:"echo",      label:"Echo",      icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.6L3.5 21l1.4-4.4A8.5 8.5 0 1 1 20.5 12z"/><path d="M12 8.2v.01M9 12h6"/></svg>', hash:"#/app/echo"},
+  {key:"book",      label:"Book",      hash:"#/app/book", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 14.5 21 7.8c.9-.3 1.4.9.6 1.4L9 16.6l-2.7 4.1-.9-4.6-2.9-1.6z"/></svg>'},
   {key:"dashboard", label:"Dashboard", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><rect x="4.5" y="11" width="3.5" height="7" rx="1"/><rect x="10.25" y="6" width="3.5" height="12" rx="1"/><rect x="16" y="13.5" width="3.5" height="4.5" rx="1"/></svg>', hash:"#/app/dashboard"}
 ];
 const LOGO = (href, cls) => `<a class="logo ${cls||""}" href="${href}" aria-label="TOURLY home"><span class="mark"></span><span class="wm">TOURLY</span></a>`;
@@ -1119,13 +1120,14 @@ function variantLabel(it){
 }
 const titleCase = t => String(t).toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase());
 const fmtK = n => n >= 1000 ? "₹" + (Math.round(n / 100) / 10).toString().replace(/\.0$/, "") + "k" : "₹" + n;
+const EXCL = "excl. travel & stay";   // every trip price covers food, entry, local transport and activities only
 const thumb = src => typeof src === "string" && src.startsWith("./images/") ? "./images/t/" + src.slice(9) : src;
 function itinCard(it){
   const inf = placeInfo(it), th = itinTheme(it), q = [it.place, it.region, ...(inf?.aka || []), ...it.tags, inf ? THEMES.find(t => t.key === inf.theme)?.label : "", ...(inf?.see || []), inf?.about || "", it.blurb].join(" ").toLowerCase().replace(/[^a-z0-9 ]/g, " ");
   const lock = it.pro && !isPro(), n = placeTrips(it.place).length;
   return `<button class="card${lock ? " locked" : ""}" type="button" data-id="${it.id}" data-theme="${it.pro ? "hidden" : th}" data-q="${esc(q)}" onclick="openItin(this,${it.id})" aria-label="${esc(it.place)}, ${esc(it.region)}">
     <div class="hero-img">${it.pro ? `<span class="pro-lock-b">${lock ? `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>` : ""}Pro</span>` : ""}<img src="${esc(thumb(it.image))}" alt="" draggable="false" loading="lazy" decoding="async" onerror="this.remove()"></div>
-    <div class="body"><h4>${esc(it.place)}</h4><p class="cost">${fmtK(it.costPerPerson)}</p>
+    <div class="body"><h4>${esc(it.place)}</h4><p class="cost" title="Per person, ${EXCL}">${fmtK(it.costPerPerson)}</p>
       <p class="sub">${esc(it.region)} · ${it.days} ${it.days === 1 ? "day" : "days"}${n > 1 ? ` · ${n} ways` : ""}</p></div>
   </button>`;
 }
@@ -1154,7 +1156,7 @@ function viewHome(){
         <div class="dx-hero-a"><a class="btn" href="#/plan" onclick="freshPlan()">Start a deck</a><a class="btn ghost" href="#/app/echo">Ask Echo</a></div>
         ${prof ? "" : `<a class="dx-persona" href="#/onboarding"><b>Find your persona</b><span>Four quick questions, and every place below gets ordered for you.</span><i>→</i></a>`}
       </div>
-      <div class="dx-stack" id="dxStack" aria-label="Sample trips">${deck.map((it, k) => `<figure class="dk" data-k="${k}" data-id="${it.id}"><img src="${esc(it.image)}" alt="" draggable="false" decoding="async"${k ? ' loading="lazy"' : ' fetchpriority="high"'}><figcaption><b>${esc(it.place)}</b><span>${esc(it.region)} · ${it.days} days · ${fmtK(it.costPerPerson)}</span></figcaption></figure>`).join("")}
+      <div class="dx-stack" id="dxStack" aria-label="Sample trips">${deck.map((it, k) => `<figure class="dk" data-k="${k}" data-id="${it.id}"><img src="${esc(it.image)}" alt="" draggable="false" decoding="async"${k ? ' loading="lazy"' : ' fetchpriority="high"'}><figcaption><b>${esc(it.place)}</b><span>${esc(it.region)} · ${it.days} days · ${fmtK(it.costPerPerson)} pp, ${EXCL}</span></figcaption></figure>`).join("")}
         <div class="dk-hint" aria-hidden="true"><span>Drag right to start a deck</span></div></div>
     </section>
     ${myTripsHtml()}
@@ -1163,7 +1165,7 @@ function viewHome(){
         <input id="dSearch" type="search" placeholder="Search places, states, food, treks…" autocomplete="off" value="${esc(dxQuery)}" oninput="homeSearch(this.value)" aria-label="Search places"></label>
       <div class="fxs" role="group" aria-label="Filter by kind of place">${cat("all", "All", "", all.length)}${cats}${cat("hidden", "Hidden India", hidden[0]?.image, hidden.length)}</div>
     </div>
-    <div class="dx-meta"><b id="dxCount">${all.length} places</b><span>${prof ? `Ordered for a ${esc(titleCase(prof.personaLabel))}` : "Every place has a local guide"}</span></div>
+    <div class="dx-meta"><b id="dxCount">${all.length} places</b><span>${prof ? `Ordered for a ${esc(titleCase(prof.personaLabel))} · ` : ""}Prices per person, ${EXCL}</span></div>
     <div class="dx-grid" id="dxGrid">${cards.join("")}</div>
     <p class="dnone" id="dNone" hidden>No places match that. Try a state, or a word like <b>trek</b>, <b>temple</b> or <b>seafood</b>.</p>
   </div>`);
@@ -1484,7 +1486,7 @@ function itinBody(it, opts){
   const mapName = `${it.place}, ${g?.region || it.region}, India`;
   return `<div class="gx">
     <header class="gx-head"><p class="gx-crumb"><a href="#/app/home">Discover</a><span>/</span>${esc(it.region)}</p><h1>${esc(it.place)}</h1>
-      <p class="gx-meta"><span>${days}</span><span>~${fmtINR(it.costPerPerson)} per person</span>${best ? `<span>Best ${esc(best)}</span>` : ""}<span>${itinKind(it)}</span></p></header>
+      <p class="gx-meta"><span>${days}</span><span>~${fmtINR(it.costPerPerson)} per person, ${EXCL}</span>${best ? `<span>Best ${esc(best)}</span>` : ""}<span>${itinKind(it)}</span></p></header>
     <div class="ihero gx-photo">${itinPhoto(it)}</div>
     ${ways}
     <div class="gx-cols">
@@ -1499,7 +1501,7 @@ function itinBody(it, opts){
         <p class="gmap-foot">${g?.ll ? `<span>${fmtLL(g.ll)}</span>` : ""}<a href="${esc(gmapLink(mapName))}" target="_blank" rel="noopener noreferrer">Open in Google Maps ↗</a></p>
       </article>
       <aside class="gx-side"><div class="gx-card">
-        <div class="gx-price"><b>~${fmtINR(it.costPerPerson)}</b><span>per person, ${days}</span></div>
+        <div class="gx-price"><b>~${fmtINR(it.costPerPerson)}</b><span>per person, ${days}</span><small>Excludes travel to ${esc(it.place)} and your stay. Covers food, entry fees, local transport and activities. <a href="#/app/book?to=${encodeURIComponent(it.place)}">Price travel and stays</a></small></div>
         <dl>${best ? `<div><dt>Best time</dt><dd>${esc(best)}</dd></div>` : ""}${g?.days ? `<div><dt>Ideal trip</dt><dd>${esc(g.days)}</dd></div>` : ""}<div><dt>Style</dt><dd>${itinKind(it)}</dd></div></dl>
         <div class="tags">${it.ai ? `<span class="tag ai">AI</span>` : ""}${it.tags.filter(t => !STYLE_KEYS.includes(t)).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>
       </div></aside>
@@ -1718,7 +1720,7 @@ function viewPlan(){
     const n = Math.max(1, Number(d.travellers) || 1);
     return `<div class="phone ob"><div class="ob-top">${LOGO("#/app/home")}</div><div class="bar"><i style="width:100%"></i></div>
       <div class="ob-body"><h1 class="mega">Nothing fits ${fmtINR(Number(d.budget))} yet</h1>
-      <p class="ob-hint">Every ${d.hasDestination ? `trip to “${esc(d.destination)}”` : "trip we have"} costs more than your budget for ${n} ${n === 1 ? "traveller" : "travellers"}. The cheapest comes to about ${fmtINR(pl.cheapest)}. Raise the budget${d.hasDestination ? ", or try another place" : ""} and we'll deal a deck that fits.</p></div>
+      <p class="ob-hint">Every ${d.hasDestination ? `trip to “${esc(d.destination)}”` : "trip we have"} costs more than your budget for ${n} ${n === 1 ? "traveller" : "travellers"}. The cheapest comes to about ${fmtINR(pl.cheapest)}, and that's before travel and stay. Raise the budget${d.hasDestination ? ", or try another place" : ""} and we'll deal a deck that fits.</p></div>
       <div class="ob-foot">${d.hasDestination ? `<button class="btn ghost" type="button" onclick="plChangeDest()">Change place</button>` : ""}<button class="btn dark" type="button" onclick="plChangeBudget()">Change budget</button></div></div>`;
   }
   if(pl.view === "nomatch"){
@@ -1733,7 +1735,7 @@ function viewPlan(){
     `<button type="button" class="opt-row" aria-pressed="${d.mode===k}" onclick="plSet('mode','${k}')"><b>${t}</b><small>${sub}</small></button>`).join("");
   if(s === 2) body = `<label class="lbl" style="margin-top:0" for="plDate">Start date</label><input id="plDate" class="plain-in" type="date" min="${todayStr()}" value="${esc(d.startDate)}" oninput="plInput('startDate',this.value)">
     <label class="lbl" for="plDays">Days (1 to 14)</label><input id="plDays" class="plain-in" type="number" min="1" max="14" step="1" inputmode="numeric" value="${esc(d.days)}" oninput="plInput('days',this.value)">`;
-  if(s === 3) body = `<label class="lbl" style="margin-top:0" for="plBud">Total budget (₹)</label><input id="plBud" class="plain-in" type="number" min="1" step="500" inputmode="numeric" placeholder="e.g. 40000" value="${esc(d.budget)}" oninput="plInput('budget',this.value)">
+  if(s === 3) body = `<label class="lbl" style="margin-top:0" for="plBud">Total budget for the trip itself (₹)</label><p class="note" style="margin:-4px 0 10px">Food, entry fees, local transport and activities. Travel and stay are priced separately in Book.</p><input id="plBud" class="plain-in" type="number" min="1" step="500" inputmode="numeric" placeholder="e.g. 40000" value="${esc(d.budget)}" oninput="plInput('budget',this.value)">
     <label class="lbl" for="plTrav">Travellers</label><input id="plTrav" class="plain-in" type="number" min="1" step="1" inputmode="numeric" value="${esc(d.travellers)}" oninput="plInput('travellers',this.value)">`;
   if(s === 4){
     const saved = getProfile(currentUser().id);
@@ -1771,7 +1773,7 @@ function tCard(it, cls, id){
     ${id ? `<span class="stamp like">LIKE</span><span class="stamp nope">NOPE</span>` : ""}
     ${itinPhoto(it)}
     <div class="tinfo"><h2>${esc(it.place)} <span>${it.days} ${it.days===1?"day":"days"}</span></h2>
-      <div class="tline">${PIN}${esc(it.region)}${it.vlabel || placeTrips(it.place).length > 1 ? ` · ${esc(variantLabel(it))}` : ""} · ~${fmtINR(it.costPerPerson)} pp</div>
+      <div class="tline">${PIN}${esc(it.region)}${it.vlabel || placeTrips(it.place).length > 1 ? ` · ${esc(variantLabel(it))}` : ""} · ~${fmtINR(it.costPerPerson)} pp, ${EXCL}</div>
       ${placeInfo(it) ? `<div class="tbest"><span>Best ${esc(shortBest(placeInfo(it).best))}</span><span>${esc(placeInfo(it).see[0])}</span></div>` : ""}
       <p class="tblurb">${esc(it.blurb)}</p>
       <div class="ttags">${it.ai ? `<span class="tag ai">AI</span>` : ""}${tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div></div>
@@ -1949,10 +1951,10 @@ function viewDecided(tid){
     <div class="ib" style="padding-top:0"><h3 class="sub-h">Your trip</h3><ul class="members" style="margin-top:0;border:0">
       <li>Dates<span>${fmtDate(t.startDate)} to ${fmtDate(addDays(t.startDate, Math.max(it.days, 1) - 1))}</span></li>
       <li>Travellers<span>${t.travellers}</span></li>
-      <li>Estimated cost<span>${fmtINR(est)}</span></li>
+      <li>Estimated cost<span>${fmtINR(est)} · ${EXCL}</span></li>
       <li>Your budget<span style="${over ? "color:var(--coral-d)" : ""}">${fmtINR(t.budget)}${over ? " · over" : ""}</span></li></ul>
       ${key === "leader" ? proBar(it.id, t.id) : ""}</div></main>
-    <div class="ob-foot"><button class="btn dark" type="button" onclick="openBook('${t.id}')">Help me book</button><button class="btn ghost" type="button" style="flex:1" onclick="openEmail('${t.id}')">Email itinerary</button></div></div>`;
+    <div class="ob-foot"><a class="btn dark" href="#/app/book?to=${encodeURIComponent(it.place)}">Book travel and stay</a><button class="btn ghost" type="button" style="flex:1" onclick="openEmail('${t.id}')">Email itinerary</button></div></div>`;
 }
 function openBook(tid){
   const t = getTrip(tid), it = itinById(t.selectedItineraryId); if(!it) return;
@@ -2301,7 +2303,7 @@ function echoSystem(s){
 TRAVELLER: ${s.u.name.split(/\s+/)[0]}. Persona: ${p.personaLabel || "unknown"} (style ${p.travelStyle || "?"}, pace ${p.pace || "?"}). Interests: ${(p.interests || []).join(", ") || "none"}. Budget tier: ${p.budgetTier || "?"}. Home city: ${p.homeCity || "?"}.\n`;
   if(!s.t) return sys + "\nThe traveller has no decided trip yet. Answer any travel question fully; when it fits, mention they can swipe a deck in the app to pick a trip.";
   const t = s.t, it = s.it, b = budgetInfo(t), pp = tripPlaces(t, it);
-  sys += `\nACTIVE TRIP: ${it.place}, ${it.region} (${itinKind(it)}${it.ai ? ", AI-generated" : ""}). ${t.mode} trip, ${t.travellers} traveller(s), starts ${t.startDate}, ${t.days} day(s). Itinerary "${it.blurb}"\n${itinLines(it)}\n`;
+  sys += `\nACTIVE TRIP: ${it.place}, ${it.region} (${itinKind(it)}${it.ai ? ", AI-generated" : ""}). ${t.mode} trip, ${t.travellers} traveller(s), starts ${t.startDate}, ${t.days} day(s). Trip cost ~₹${it.costPerPerson} per person, which EXCLUDES travel to the destination and accommodation (the Book tab prices those). Itinerary "${it.blurb}"\n${itinLines(it)}\n`;
   sys += `\nBUDGET: total ${fmtAmt(t.budget)}, spent ${fmtAmt(b.spent)}, remaining ${fmtAmt(Math.max(0, b.rem))}${b.over ? ` (OVER by ${fmtAmt(b.spent - t.budget)})` : ""}. Safe to spend per day: ${fmtAmt(b.safe)} over ${b.dl.n} ${b.dl.mode === "left" ? "days left" : "trip days"}. By category: ${b.cats.map(c => c[0] + " " + fmtAmt(c[1])).join(", ") || "nothing spent yet"}.\n`;
   sys += `\nPLACES VISITED: ${pp.visited.map(x => x.name + (x.rating ? ` (${x.rating}/5)` : "")).join("; ") || "none yet"}.\nPLACES STILL ON WISHLIST: ${pp.wish.map(x => x.name).join("; ") || "none"}.`;
   return sys;
@@ -2478,7 +2480,7 @@ function afterDashboard(){}
 /* ---------- Email itinerary (decided trip) ---------- */
 function emailText(t, it){
   const b = budgetInfo(t);
-  return `Our trip: ${it.place}, ${it.region}\n${fmtDate(t.startDate)} to ${fmtDate(addDays(t.startDate, Math.max(it.days, 1) - 1))} · ${t.travellers} traveller${t.travellers === 1 ? "" : "s"}\nEstimated ${fmtINR(it.costPerPerson * t.travellers)} · budget ${fmtINR(t.budget)}\n\n${it.blurb}\n\n${it.plan.map(d => `DAY ${d.day}: ${d.title}\n${d.stops.map(s => "  - " + s).join("\n")}`).join("\n\n")}\n\nPlanned with TOURLY`;
+  return `Our trip: ${it.place}, ${it.region}\n${fmtDate(t.startDate)} to ${fmtDate(addDays(t.startDate, Math.max(it.days, 1) - 1))} · ${t.travellers} traveller${t.travellers === 1 ? "" : "s"}\nEstimated ${fmtINR(it.costPerPerson * t.travellers)} (${EXCL}) · budget ${fmtINR(t.budget)}\n\n${it.blurb}\n\n${it.plan.map(d => `DAY ${d.day}: ${d.title}\n${d.stops.map(s => "  - " + s).join("\n")}`).join("\n\n")}\n\nPlanned with TOURLY`;
 }
 function openEmail(tid){
   const t = getTrip(tid), it = t && itinById(t.selectedItineraryId); if(!it) return;
@@ -2976,7 +2978,7 @@ function doJoin(e, rawCode){
      ============================================================ -->
 <script>
 let sb = null;   // Supabase client (Auth + data); created in boot()
-const SYNC_KEYS = ["tfl_profiles","tfl_onboarding_draft","tfl_trips","tfl_groups","tfl_plan_draft","tfl_joined","tfl_expenses","tfl_places","tfl_places_seeded","tfl_chat","tfl_cloud_meta","tfl_pro"];
+const SYNC_KEYS = ["tfl_profiles","tfl_onboarding_draft","tfl_trips","tfl_groups","tfl_plan_draft","tfl_joined","tfl_expenses","tfl_places","tfl_places_seeded","tfl_chat","tfl_cloud_meta","tfl_pro","tfl_bookings"];
 const K_OWNER = "tfl_owner", K_DIRTY = "tfl_dirty";
 const dirtyGen = {};
 let saveTimer = null, suppressSave = false, flushingState = null, lastSaveToast = 0;
@@ -3093,6 +3095,7 @@ async function boot(){
 
 <script src="pro.js"></script>
 <script src="studio.js"></script>
+<script src="book.js"></script>
 
 <!-- ============================================================
      SECTION 4 — ROUTER (hash routing)
@@ -3119,7 +3122,8 @@ const DYN = [   // parameterised routes: view(...captures)
   {re:/^\/trip\/(\w+)\/share$/,            view:viewShare, after:cloudSyncScreen},
   {re:/^\/trip\/(\w+)\/results$/,          view:viewResults, after:cloudSyncScreen},
   {re:/^\/trip\/(\w+)\/decided$/,          view:viewDecided},
-  {re:/^\/join\/(\w+)$/,                    view:viewJoin, after:afterJoin}
+  {re:/^\/join\/(\w+)$/,                    view:viewJoin, after:afterJoin},
+  {re:/^\/app\/book(?:\?.*)?$/,             view:() => viewBook(), app:true}
 ];
 function resolve(path){
   if(ROUTES[path]) return {route:ROUTES[path], params:[]};

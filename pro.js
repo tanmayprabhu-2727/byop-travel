@@ -61,17 +61,25 @@ function proBar(itId, tid){
     ${p ? "" : `<p>Part of TOURLY Pro, from ₹83 a month.</p>`}</div>`;
 }
 function proLockedItin(it){
-  const g = placeInfo(it);
-  return `<div class="phone st-itin">${hdr("#/app/home", esc(it.place))}<main>
-    <div class="ihero">${itinPhoto(it)}<div class="ihero-t"><p class="reg">${esc(it.region)} · Hidden India</p><h1>${esc(it.place)}</h1><p class="ihero-m">${g?.ll ? `<span>${fmtLL(g.ll)}</span>` : ""}<span>Hidden India · Pro</span></p></div></div>
-    <div class="ib" style="max-width:860px"><div class="tags"><span class="tag pro">👑 Pro</span>${it.tags.filter(t => !STYLE_KEYS.includes(t)).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
-      <div class="stats"><div><span>Per person</span><b>~${fmtINR(it.costPerPerson)}</b></div><div><span>Duration</span><b>${it.days} ${it.days === 1 ? "day" : "days"}</b></div></div>
-      <p class="blurb">${esc(it.blurb)}</p>
-      ${g ? `<h3 class="sub-h">About ${esc(it.place)}</h3><p class="gabout">${esc(g.about)}</p>` : ""}
-      <div class="pro-veil"><div class="pro-veil-blur" aria-hidden="true">${guideTop(g, it.place).replace(/<h3 class="sub-h">About[\s\S]*?<\/p>/, "")}<ol class="plan">${it.plan.map(d => `<li><span class="dn">DAY ${d.day}</span><b>${esc(d.title)}</b></li>`).join("")}</ol></div>
-        <div class="pro-veil-cta"><span class="pb-crown">👑</span><b>The full guide, day-by-day plan and swipe deck for ${esc(it.place)} are part of TOURLY Pro.</b>
-          <button class="btn gold" type="button" onclick="openCheckout('year')">Unlock Hidden India</button><small>12 offbeat places · from ₹83 a month</small></div></div>
-    </div></main></div>`;
+  const g = placeInfo(it), days = `${it.days} ${it.days === 1 ? "day" : "days"}`;
+  return `<div class="phone st-itin">${hdr("#/app/home", esc(it.place))}<main><div class="gx">
+    <header class="gx-head"><p class="gx-crumb"><a href="#/app/home">Discover</a><span>/</span>Hidden India</p><h1>${esc(it.place)}</h1>
+      <p class="gx-meta"><span>${esc(it.region)}</span><span>${days}</span><span>~${fmtINR(it.costPerPerson)} per person</span><span>TOURLY Pro</span></p></header>
+    <div class="ihero gx-photo">${itinPhoto(it)}</div>
+    <div class="gx-cols">
+      <article class="gx-main">
+        <p class="blurb">${esc(it.blurb)}</p>
+        ${g ? `<h3 class="sub-h">About ${esc(it.place)}</h3><p class="gabout">${esc(g.about)}</p>` : ""}
+        <div class="pro-veil"><div class="pro-veil-blur" aria-hidden="true">${guideTop(g, it.place).replace(/<h3 class="sub-h">About[\s\S]*?<\/p>/, "")}<ol class="plan">${it.plan.map(d => `<li><span class="dn">Day ${d.day}</span><div><b>${esc(d.title)}</b></div></li>`).join("")}</ol></div>
+          <div class="pro-veil-cta"><b>The full guide, day-by-day plan and swipe deck for ${esc(it.place)} come with TOURLY Pro.</b>
+            <button class="btn gold" type="button" onclick="openCheckout('year')">Unlock Hidden India</button><small>12 offbeat places · from ₹83 a month</small></div></div>
+      </article>
+      <aside class="gx-side"><div class="gx-card">
+        <div class="gx-price"><b>~${fmtINR(it.costPerPerson)}</b><span>per person, ${days}</span></div>
+        <dl><div><dt>Collection</dt><dd>Hidden India</dd></div>${g?.days ? `<div><dt>Ideal trip</dt><dd>${esc(g.days)}</dd></div>` : ""}</dl>
+        <div class="tags"><span class="tag pro">Pro</span>${it.tags.filter(t => !STYLE_KEYS.includes(t)).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
+      </div></aside>
+    </div></div></main></div>`;
 }
 
 /* ============================================================

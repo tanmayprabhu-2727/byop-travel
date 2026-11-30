@@ -8,7 +8,7 @@
 <meta name="description" content="TOURLY: swipe through hand-picked Indian itineraries, match with your crew, and go.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff2f7a'/%3E%3Cstop offset='1' stop-color='%23ff8a3d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M12 1.5c-4.6 0-8.2 3.6-8.2 8.1 0 6.1 7.2 12.4 7.5 12.7.4.3.9.3 1.3 0 .3-.3 7.5-6.6 7.5-12.7 0-4.5-3.6-8.1-8.1-8.1zm0 11.7a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Schibsted+Grotesk:wght@400..900&display=swap" rel="stylesheet">
 
 <!-- ============================================================
      SECTION 1 — STYLES
@@ -1090,15 +1090,15 @@ function playWelcome(){
 
 /* auth handlers live in SECTION 3g (doSignup / doLogin) */
 
-/* 3c — app shell (wraps any in-app screen): masthead + index navigation */
+/* 3c — app shell (wraps any in-app screen) */
 function shell(activeKey, inner){
   return `<div class="phone app" data-tab="${activeKey}">
     <header class="topbar">
-      <a class="st-brand" href="#/app/home" aria-label="TOURLY home"><b>Tour<i>ly</i></b><small>An atlas of India</small></a>
+      <a class="tx-brand" href="#/app/home" aria-label="TOURLY home"><span class="mark"></span>TOURLY</a>
       <nav class="tabbar" aria-label="Main">
-        ${TABS.map((t, i)=>`<a class="tab${t.key===activeKey?" active":""}" href="${t.hash}" ${t.key===activeKey?'aria-current="page"':""}><span class="ic">${t.icon}</span>${t.label}<sup>0${i+1}</sup></a>`).join("")}
+        ${TABS.map(t=>`<a class="tab${t.key===activeKey?" active":""}" href="${t.hash}" ${t.key===activeKey?'aria-current="page"':""}><span class="ic">${t.icon}</span><span class="tl">${t.label}</span></a>`).join("")}
       </nav>
-      ${topbarUser()}
+      <div class="tx-right">${isPro() ? "" : `<a class="tx-pro" href="#/app/pro">Get Pro</a>`}${topbarUser()}</div>
     </header>
     <main class="screen">${inner}</main></div>`;
 }
@@ -1107,82 +1107,82 @@ function shell(activeKey, inner){
 function itinPhoto(it, cls){
   return `<div class="photo ${cls||""}" style="background:${it.bg}"><span class="em">${it.emoji}</span>${it.image ? `<img src="${esc(it.image)}" alt="${esc(it.place)}" draggable="false" onerror="this.remove()">` : ""}</div>`;
 }
-function itinCard(it){
-  const inf = placeInfo(it), q = [it.place, it.region, ...(inf?.aka || []), ...it.tags, inf ? THEMES.find(t => t.key === inf.theme)?.label : "", ...(inf?.see || []), inf?.about || "", it.blurb].join(" ").toLowerCase().replace(/[^a-z0-9 ]/g, " ");
-  const lock = it.pro && !isPro();
-  return `<button class="card${lock ? " locked" : ""}" type="button" data-id="${it.id}" data-q="${esc(q)}" onclick="openItin(this,${it.id})" aria-label="${esc(it.place)}, ${it.days} ${it.days===1?"day":"days"}">
-    <div class="hero-img" style="background:${it.bg}">${it.pro ? `<span class="pro-lock-b">${lock ? "LOCKED · PRO" : "PRO"}</span>` : ""}<span class="days">${it.days} ${it.days===1?"day":"days"}</span><img src="${esc(it.image)}" alt="" draggable="false" loading="lazy" decoding="async" onerror="this.remove()"></div>
-    <div class="body"><span class="st-no">${String(it.id).padStart(3,"0")}</span><h4>${esc(it.place)}</h4>
-      <p class="cost">${esc(it.region)} · <b>₹${Math.round(it.costPerPerson/1000)}k</b></p></div>
-  </button>`;
+/* one card per place: when a place has two trips (e.g. Gokarna trek and beach hop) Discover shows the
+   first, and the guide offers the other as "another way to do it" */
+function placeTrips(place){ return ITINERARIES.filter(i => i.place === place && (!i.pro || isPro() || i.pro)); }
+function uniqueByPlace(list){ const seen = new Set(); return list.filter(i => !seen.has(i.place) && seen.add(i.place)); }
+function variantLabel(it){
+  const slug = it.place.toLowerCase().replace(/[^a-z0-9]+/g, "-"), f = (it.image || "").split("/").pop().replace(/\.\w+$/, "");
+  const rest = f.startsWith(slug + "-") ? f.slice(slug.length + 1).replace(/-/g, " ") : "";
+  return rest ? rest.charAt(0).toUpperCase() + rest.slice(1) : `${it.days}-day trip`;
 }
 const titleCase = t => String(t).toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase());
-const ROMAN = ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"];
-const fmtLL = ll => ll ? `${Math.abs(ll[0]).toFixed(2)}°${ll[0] >= 0 ? "N" : "S"} ${Math.abs(ll[1]).toFixed(2)}°${ll[1] >= 0 ? "E" : "W"}` : "";
-const splitWords = (txt, start) => txt.split(" ").map((w, i) => `<span class="w"><span style="--i:${start + i}">${w}</span></span>`).join(" ");
-function placeOfDay(){
-  const pool = ITINERARIES.filter(i => (!i.pro || isPro()) && i.image);
-  const d = new Date(), doy = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
-  return pool[(doy * 7) % pool.length];
+const fmtK = n => n >= 1000 ? "₹" + (Math.round(n / 100) / 10).toString().replace(/\.0$/, "") + "k" : "₹" + n;
+const thumb = src => typeof src === "string" && src.startsWith("./images/") ? "./images/t/" + src.slice(9) : src;
+function itinCard(it){
+  const inf = placeInfo(it), th = itinTheme(it), q = [it.place, it.region, ...(inf?.aka || []), ...it.tags, inf ? THEMES.find(t => t.key === inf.theme)?.label : "", ...(inf?.see || []), inf?.about || "", it.blurb].join(" ").toLowerCase().replace(/[^a-z0-9 ]/g, " ");
+  const lock = it.pro && !isPro(), n = placeTrips(it.place).length;
+  return `<button class="card${lock ? " locked" : ""}" type="button" data-id="${it.id}" data-theme="${it.pro ? "hidden" : th}" data-q="${esc(q)}" onclick="openItin(this,${it.id})" aria-label="${esc(it.place)}, ${esc(it.region)}">
+    <div class="hero-img">${it.pro ? `<span class="pro-lock-b">${lock ? `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>` : ""}Pro</span>` : ""}<img src="${esc(thumb(it.image))}" alt="" draggable="false" loading="lazy" decoding="async" onerror="this.remove()"></div>
+    <div class="body"><h4>${esc(it.place)}</h4><p class="cost">${fmtK(it.costPerPerson)}</p>
+      <p class="sub">${esc(it.region)} · ${it.days} ${it.days === 1 ? "day" : "days"}${n > 1 ? ` · ${n} ways` : ""}</p></div>
+  </button>`;
 }
+function forYou(list){
+  const u = currentUser(), p = u && getProfile(u.id); if(!p) return list;
+  const sc = new Map(list.map(it => [it.id, scoreItin(it, p)]));
+  return [...list].sort((a, b) => sc.get(b.id) - sc.get(a.id) || a.id - b.id);
+}
+let dxFilter = "all", dxQuery = "";
 function viewHome(){
-  const u = currentUser(), first = u ? u.name.split(/\s+/)[0] : "traveller";
-  const themes = THEMES.map(th => ({th, list:ITINERARIES.filter(i => !i.pro && itinTheme(i) === th.key)})).filter(x => x.list.length);
-  const hidden = ITINERARIES.filter(i => i.pro);
-  const arrows = `<div class="st-arrows"><button type="button" onclick="rowScroll(this,-1)" aria-label="Scroll back">←</button><button type="button" onclick="rowScroll(this,1)" aria-label="Scroll on">→</button></div>`;
-  const chapter = (id, n, label, list, cls) => `<section class="trow${cls ? " " + cls : ""}" id="${id}"><div class="row-h"><h3><i>${n}</i>${label}</h3><span>${list.length} trips</span>${arrows}</div>
-      <div class="hscroll">${list.map(itinCard).join("")}</div></section>`;
-  const order = isPro() ? [{id:"ch-hidden", pro:true}, ...themes] : [...themes, {id:"ch-hidden", pro:true}];
-  let rows = "", chaps = "";
-  order.forEach((x, i) => {
-    const n = ROMAN[i] || i + 1;
-    if(x.pro){ rows += chapter("ch-hidden", n, `Hidden India ${PRO_PILL}`, hidden, "pro-row"); chaps += `<button type="button" data-to="ch-hidden" onclick="toChapter('ch-hidden')"><i>${n}</i>Hidden India</button>`; }
-    else { rows += chapter("ch-" + x.th.key, n, esc(x.th.label), x.list); chaps += `<button type="button" data-to="ch-${x.th.key}" onclick="toChapter('ch-${x.th.key}')"><i>${n}</i>${esc(x.th.label)}</button>`; }
-  });
-  const nPlaces = new Set(ITINERARIES.filter(i => !i.pro).map(i => i.place)).size, nPro = new Set(hidden.map(i => i.place)).size;
-  const total = isPro() ? nPlaces + nPro : nPlaces, trips = ITINERARIES.length - (isPro() ? 0 : hidden.length);
-  const h = new Date().getHours(), part = h < 5 ? "Still up" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
-  const f = placeOfDay(), fi = placeInfo(f);
-  const today = new Date().toLocaleDateString("en-IN", {weekday:"long", day:"numeric", month:"long"});
-  return shell("home", `<div class="st-home" id="stHome">
-    <section class="st-mast">
-      <div class="st-dateline"><span>${today}</span><span>${total} places · ${trips} routes</span></div>
-      <h1 class="st-greet">${splitWords(part + ",", 0)} <em>${splitWords(esc(first) + ".", 2)}</em><br>${splitWords("Where does India take you next?", 4)}</h1>
+  const u = currentUser(), prof = u && getProfile(u.id);
+  const free = forYou(uniqueByPlace(ITINERARIES.filter(i => !i.pro))), hidden = uniqueByPlace(ITINERARIES.filter(i => i.pro));
+  const all = isPro() ? [...free, ...hidden] : free;
+  const deck = free.slice(0, 4);
+  const cat = (key, label, img, n) => `<button type="button" class="fx${dxFilter === key ? " on" : ""}" data-f="${key}" onclick="homeFilter('${key}')" aria-pressed="${dxFilter === key}">${img ? `<img src="${esc(thumb(img))}" alt="" loading="lazy">` : ""}<span>${label}</span><small>${n}</small></button>`;
+  const cats = THEMES.map(th => { const l = free.filter(i => itinTheme(i) === th.key); return l.length ? cat(th.key, esc(th.label.replace(/ & .*/, "")), l[0].image, l.length) : ""; }).join("");
+  const proTile = isPro() ? "" : `<a class="px-tile" href="#/app/pro"><div class="px-tile-img">${hidden.slice(0, 3).map(h => `<img src="${esc(thumb(h.image))}" alt="" loading="lazy">`).join("")}</div>
+      <div class="px-tile-t"><b>${hidden.length} more places with Pro</b><span>Ziro, Majuli, Gurez and the rest of Hidden India, with full guides.</span><i>See Pro</i></div></a>`;
+  const cards = all.map(itinCard), at = Math.min(7, cards.length);
+  if(proTile) cards.splice(at, 0, proTile);
+  return shell("home", `<div class="dx" id="stHome">
+    <section class="dx-hero">
+      <div class="dx-hero-t">
+        <h1>Swipe your way to the next trip.</h1>
+        <p>Tell us who's going, when, and what you can spend. We deal a deck of trips that fit. Swipe right on the ones you'd go on; we'll find the match.</p>
+        <div class="dx-hero-a"><a class="btn" href="#/plan" onclick="freshPlan()">Start a deck</a><a class="btn ghost" href="#/app/echo">Ask Echo</a></div>
+      </div>
+      <div class="dx-stack" id="dxStack" aria-label="Sample trips">${deck.map((it, k) => `<figure class="dk" data-k="${k}" data-id="${it.id}"><img src="${esc(it.image)}" alt="" draggable="false" decoding="async"${k ? ' loading="lazy"' : ' fetchpriority="high"'}><figcaption><b>${esc(it.place)}</b><span>${esc(it.region)} · ${it.days} days · ${fmtK(it.costPerPerson)}</span></figcaption></figure>`).join("")}
+        <div class="dk-hint" aria-hidden="true"><span>Drag right to start a deck</span></div></div>
     </section>
-    <button type="button" class="st-feature" onclick="openItin(this,${f.id})" aria-label="Place of the day: ${esc(f.place)}">
-      <figure><img src="${esc(f.image)}" alt="" decoding="async" fetchpriority="high"></figure>
-      <div class="f-top"><span>Place of the day</span><span>${fmtLL(fi?.ll)}</span></div>
-      <div class="f-txt"><h2>${esc(f.place)}</h2>
-        <div><p>${esc(f.blurb)}</p><div class="f-meta" style="margin-top:.9rem"><span>${esc(f.region)}</span><span>${f.days} days</span><span>~${fmtINR(f.costPerPerson)} pp</span>${fi?.best ? `<span>Best ${esc(fi.best.split(/[;(.,]/)[0].trim())}</span>` : ""}</div></div>
-        <span class="f-go">Read the guide <i>→</i></span></div>
-    </button>
-    <section class="st-deck">
-      <div><p class="st-kick">The deck</p><h2>Not sure where? <em>Let the deck decide.</em></h2></div>
-      <div><ol class="st-steps"><li>Solo, or with your crew<span>1 min</span></li><li>Dates, days and budget</li><li>Your travel persona</li><li>A place in mind, or none at all</li></ol>
-        <a class="btn" href="#/plan" onclick="freshPlan()">Start a deck &nbsp;→</a></div>
-    </section>
-    ${proBanner()}
-    <div class="st-head"><h2>The <em>atlas</em></h2><p>${trips} ready-made trips, each with a local guide${isPro() ? ", Hidden India included" : `. ${nPro} more open with Pro`}.</p></div>
-    <div class="st-index">
-      <label class="dsearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m20 20-3.6-3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-        <input id="dSearch" type="search" placeholder="Search ${total} places, states or moods…" autocomplete="off" oninput="homeSearch(this.value)" aria-label="Search places"><kbd aria-hidden="true">/</kbd></label>
-      <nav class="st-chaps" aria-label="Chapters">${chaps}</nav>
+    ${myTripsHtml()}
+    <div class="dx-bar" id="dxBar">
+      <label class="dsearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+        <input id="dSearch" type="search" placeholder="Search places, states, food, treks…" autocomplete="off" value="${esc(dxQuery)}" oninput="homeSearch(this.value)" aria-label="Search places"></label>
+      <div class="fxs" role="group" aria-label="Filter by kind of place">${cat("all", "All", "", all.length)}${cats}${cat("hidden", "Hidden India", hidden[0]?.image, hidden.length)}</div>
     </div>
-    <p class="dnone" id="dNone" hidden>Nothing in the atlas matches that yet. Try a state, or a word like <b>trek</b> or <b>temple</b>.</p>
-    ${rows}
-    ${myTripsHtml()}</div>`);
+    <div class="dx-meta"><b id="dxCount">${all.length} places</b><span>${prof ? `Ordered for a ${esc(titleCase(prof.personaLabel))}` : "Every place has a local guide"}</span></div>
+    <div class="dx-grid" id="dxGrid">${cards.join("")}</div>
+    <p class="dnone" id="dNone" hidden>No places match that. Try a state, or a word like <b>trek</b>, <b>temple</b> or <b>seafood</b>.</p>
+  </div>`);
 }
-
-function homeSearch(v){
-  const words = normTxt(v).split(" ").filter(Boolean).map(w => w.length > 4 && w.endsWith("s") ? w.slice(0, -1) : w); let any = false;
-  document.querySelectorAll(".trow").forEach(r => {
-    let n = 0;
-    r.querySelectorAll(".card").forEach(c => { const ok = words.every(w => c.dataset.q.includes(w)); c.hidden = !ok; if(ok) n++; });
-    r.hidden = !n; if(n) any = true;
-    const s = r.querySelector(".row-h span"); if(s) s.textContent = `${n} trip${n === 1 ? "" : "s"}`;
+function homeFilter(k){
+  if(k === "hidden" && !isPro()){ location.hash = "#/app/pro"; return; }
+  dxFilter = k; document.querySelectorAll(".fx").forEach(b => { const on = b.dataset.f === k; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+  applyHome(true);
+}
+function homeSearch(v){ dxQuery = v; applyHome(false); }
+function applyHome(jump){
+  const words = normTxt(dxQuery).split(" ").filter(Boolean).map(w => w.length > 4 && w.endsWith("s") ? w.slice(0, -1) : w);
+  let n = 0;
+  document.querySelectorAll("#dxGrid .card").forEach(c => {
+    const ok = (dxFilter === "all" || c.dataset.theme === dxFilter) && words.every(w => c.dataset.q.includes(w));
+    c.hidden = !ok; if(ok) n++;
   });
-  const e = document.getElementById("dNone"); if(e) e.hidden = any;
-  document.getElementById("stHome")?.classList.toggle("searching", !!words.length);
+  const tile = document.querySelector("#dxGrid .px-tile"); if(tile) tile.hidden = dxFilter !== "all" || words.length > 0;
+  const cnt = document.getElementById("dxCount"); if(cnt) cnt.textContent = `${n} place${n === 1 ? "" : "s"}`;
+  const e = document.getElementById("dNone"); if(e) e.hidden = n > 0;
+  if(jump){ const bar = document.getElementById("dxBar"); if(bar && bar.getBoundingClientRect().top < 0) bar.scrollIntoView({block:"start"}); }
 }
 
 /* 3e — placeholders (replace each as its phase lands) */
@@ -1315,7 +1315,7 @@ function topbarUser(){
   const p = getProfile(u.id), first = u.name.split(/\s+/)[0];
   return `<div class="who">
     <button class="who-btn" type="button" onclick="toggleMenu(event)" aria-haspopup="true" aria-expanded="false" aria-label="Account menu">
-      <span class="who-t"><b>${esc(first)}${isPro() ? " " + PRO_PILL : ""}</b>${p ? `<small>${esc(p.personaLabel)}</small>` : ""}</span>
+      <span class="who-t"><b>${esc(first)}${isPro() ? " " + PRO_PILL : ""}</b>${p ? `<small>${esc(titleCase(p.personaLabel))}</small>` : ""}</span>
       <span class="avatar">${esc(first.charAt(0).toUpperCase())}</span>
     </button>
     <div class="menu" id="avMenu" hidden>
@@ -1470,23 +1470,44 @@ function addDays(s, n){ const d = new Date(s + "T00:00:00"); d.setDate(d.getDate
 const hdr = (back, title, right) => `<div class="plan-top"><a class="back-btn" href="${back}" aria-label="Back" style="display:grid;place-items:center">←</a><b>${title}</b>${right||""}</div>`;
 
 /* ---------- itinerary body (shared by Discover detail, swipe card, double-down, decided) ---------- */
-function itinBody(it){
-  const g = placeInfo(it), days = `${it.days} ${it.days===1?"day":"days"}`;
-  return `<div class="ihero">${itinPhoto(it)}<div class="ihero-t"><p class="reg">${esc(it.region)} · ${itinKind(it)}</p><h1>${esc(it.place)}</h1>
-    <p class="ihero-m">${g?.ll ? `<span>${fmtLL(g.ll)}</span>` : ""}<span>${days}</span><span>~${fmtINR(it.costPerPerson)} per person</span>${g?.best ? `<span>Best ${esc(g.best.split(/[;(.,]/)[0].trim())}</span>` : ""}</p></div></div>
-  <div class="ib"><div class="ib-grid">
-    <aside class="ib-side">
-      <div class="stats"><div><span>Per person</span><b>~${fmtINR(it.costPerPerson)}</b></div><div><span>Duration</span><b>${days}</b></div></div>
-      <div class="tags">${it.ai ? `<span class="tag ai">AI</span>` : ""}${it.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>
-    </aside>
-    <article class="ib-main">
-      <p class="blurb">${esc(it.blurb)}</p>
-      ${guideTop(g, it.place)}
-      <h3 class="sub-h">Day by day</h3>
-      <ol class="plan">${it.plan.map(d=>`<li><span class="dn" data-n="${d.day}">DAY ${d.day}</span><b>${esc(d.title)}</b><ul>${d.stops.map(s=>`<li>${esc(s)}</li>`).join("")}</ul></li>`).join("")}</ol>
-      ${guideBottom(g)}
-    </article>
-  </div></div>`;
+/* Google Maps: keyless embed + official "Maps URLs" links (no API key needed) */
+const gmapQ = (name, ll) => encodeURIComponent(ll ? `${ll[0]},${ll[1]}` : name);
+const gmapEmbed = (name, ll, z) => `https://maps.google.com/maps?q=${encodeURIComponent(name)}${ll ? `&ll=${ll[0]},${ll[1]}` : ""}&z=${z || 9}&hl=en&output=embed`;
+const gmapLink = (name, ll) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name)}`;
+const fmtLL = ll => ll ? `${Math.abs(ll[0]).toFixed(2)}°${ll[0] >= 0 ? "N" : "S"}, ${Math.abs(ll[1]).toFixed(2)}°${ll[1] >= 0 ? "E" : "W"}` : "";
+function itinBody(it, opts){
+  const g = placeInfo(it), days = `${it.days} ${it.days===1?"day":"days"}`, best = g?.best ? shortBest(g.best) : "";
+  const others = (opts && opts.variants) ? ITINERARIES.filter(x => x.place === it.place && x.id !== it.id) : [];
+  const ways = others.length ? `<div class="gx-ways"><span>${others.length + 1} ways to do ${esc(it.place)}</span>
+      <a class="on" aria-current="true">${esc(variantLabel(it))} · ${it.days}d</a>${others.map(o => `<a href="#/itinerary/${o.id}">${esc(variantLabel(o))} · ${o.days}d</a>`).join("")}</div>` : "";
+  const mapName = `${it.place}, ${g?.region || it.region}, India`;
+  return `<div class="gx">
+    <header class="gx-head"><p class="gx-crumb"><a href="#/app/home">Discover</a><span>/</span>${esc(it.region)}</p><h1>${esc(it.place)}</h1>
+      <p class="gx-meta"><span>${days}</span><span>~${fmtINR(it.costPerPerson)} per person</span>${best ? `<span>Best ${esc(best)}</span>` : ""}<span>${itinKind(it)}</span></p></header>
+    <div class="ihero gx-photo">${itinPhoto(it)}</div>
+    ${ways}
+    <div class="gx-cols">
+      <article class="gx-main">
+        <p class="blurb">${esc(it.blurb)}</p>
+        ${guideTop(g, it.place)}
+        <h3 class="sub-h">Day by day</h3>
+        <ol class="plan">${it.plan.map(d=>`<li><span class="dn" data-n="${d.day}">Day ${d.day}</span><div><b>${esc(d.title)}</b><ul>${d.stops.map(s=>`<li>${esc(s)}</li>`).join("")}</ul></div></li>`).join("")}</ol>
+        ${guideBottom(g)}
+        <h3 class="sub-h">Where it is</h3>
+        <div class="gmap" data-src="${esc(gmapEmbed(mapName, g?.ll, 9))}"><button type="button" class="gmap-load" onclick="gmapOpen(this.parentNode)"><img src="${esc(thumb(it.image))}" alt="" loading="lazy"><span>Show ${esc(it.place)} on Google Maps</span></button></div>
+        <p class="gmap-foot">${g?.ll ? `<span>${fmtLL(g.ll)}</span>` : ""}<a href="${esc(gmapLink(mapName))}" target="_blank" rel="noopener noreferrer">Open in Google Maps ↗</a></p>
+      </article>
+      <aside class="gx-side"><div class="gx-card">
+        <div class="gx-price"><b>~${fmtINR(it.costPerPerson)}</b><span>per person, ${days}</span></div>
+        <dl>${best ? `<div><dt>Best time</dt><dd>${esc(best)}</dd></div>` : ""}${g?.days ? `<div><dt>Ideal trip</dt><dd>${esc(g.days)}</dd></div>` : ""}<div><dt>Style</dt><dd>${itinKind(it)}</dd></div></dl>
+        <div class="tags">${it.ai ? `<span class="tag ai">AI</span>` : ""}${it.tags.filter(t => !STYLE_KEYS.includes(t)).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>
+      </div></aside>
+    </div>
+  </div>`;
+}
+function gmapOpen(box){
+  if(!box || box.querySelector("iframe")) return;
+  box.innerHTML = `<iframe src="${box.dataset.src}" title="Map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>`;
 }
 const G_ICON = {
   best:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></svg>',
@@ -1516,7 +1537,7 @@ const shortBest = s => s.split(/[;,]/)[0].replace(/\b(January|February|March|Apr
 function viewItinerary(id){
   const it = itinById(id); if(!it) return hdr("#/app/home","Not found") + `<main class="screen"><p>That itinerary doesn't exist.</p></main>`;
   if(it.pro && !isPro()) return proLockedItin(it);
-  return `<div class="phone st-itin">${hdr("#/app/home", esc(it.place))}<main>${itinBody(it)}<div class="ib" style="padding-top:0">${proBar(it.id)}</div></main>
+  return `<div class="phone st-itin">${hdr("#/app/home", esc(it.place))}<main>${itinBody(it, {variants:true})}<div class="ib">${proBar(it.id)}</div></main>
     <div class="ob-foot"><button class="btn dark" type="button" onclick="planFrom(${it.id})">Plan this trip</button></div></div>`;
 }
 function planFrom(id){
@@ -1588,6 +1609,7 @@ function buildDeck(d, persona, days){
     if(!pool.length) return null;
     const rank = it => sc.get(it.id) - 0.5 * Math.abs(it.days - days);   // prefer trips close to the requested length
     pool.sort((a,b) => rank(b) - rank(a) || a.id - b.id);
+    pool.splice(0, pool.length, ...uniqueByPlace(pool));   // one card per place: the variant that fits best
     if(pool.length < 6){   // top up with the same state, then the same kind of place
       const regs = new Set(pool.map(i => i.region)), ths = new Set(pool.map(itinTheme));
       const more = ALL.filter(it => !pool.includes(it) && (regs.has(it.region) || ths.has(itinTheme(it))))
@@ -1597,7 +1619,7 @@ function buildDeck(d, persona, days){
     }
     return pool.slice(0,10).map(i => i.id);
   }
-  const sorted = [...ALL].sort((a,b) => sc.get(b.id) - sc.get(a.id) || a.id - b.id);
+  const sorted = uniqueByPlace([...ALL].sort((a,b) => sc.get(b.id) - sc.get(a.id) || a.id - b.id));
   const picked = [], seen = new Set();
   for(const it of sorted) if(!seen.has(it.region)){ seen.add(it.region); picked.push(it); }   // one per region first
   for(const it of sorted){ if(picked.length >= 15) break; if(!picked.includes(it)) picked.push(it); }
@@ -1775,7 +1797,7 @@ function viewLiked(t, key, back){
   if(group) extra += key === "leader" ? `<a class="btn dark" href="#/trip/${t.id}/share">Share with your group</a><a class="btn ghost" href="#/trip/${t.id}/results">Group results</a>` : `<a class="btn dark" href="#/trip/${t.id}/results">Group results</a>`;
   return `<div class="phone">${hdr(back, "Your likes")}<main class="screen">
     ${liked.length ? `<h1 class="mega">Your likes</h1><p class="ob-hint">${group ? "Tap one to take a closer look." : "Tap one to take a closer look, then pick your trip."}</p>
-      ${liked.map(it => `<a class="like-row" href="#/trip/${t.id}/detail/${it.id}"><div class="th" style="background:${it.bg}">${it.emoji}${it.image ? `<img src="${esc(it.image)}" alt="${esc(it.place)}" onerror="this.remove()">` : ""}</div><div><b>${esc(it.place)}</b><small>${esc(it.region)} · ${it.days}d · ${fmtINR(it.costPerPerson)}</small></div><span class="go">→</span></a>`).join("")}`
+      ${liked.map(it => `<a class="like-row" href="#/trip/${t.id}/detail/${it.id}"><div class="th" style="background:${it.bg}">${it.emoji}${it.image ? `<img src="${esc(thumb(it.image))}" alt="${esc(it.place)}" onerror="this.remove()">` : ""}</div><div><b>${esc(it.place)}</b><small>${esc(it.region)} · ${it.days}d · ${fmtINR(it.costPerPerson)}</small></div><span class="go">→</span></a>`).join("")}`
     : `<h1 class="mega">Nothing caught your eye</h1><p class="ob-hint">You passed on every card. Want another go?</p>`}
     <div class="stack-btns">${extra}<button class="btn ${liked.length ? "ghost" : "dark"}" type="button" onclick="swipeAgain('${t.id}')">Swipe again</button></div></main></div>`;
 }
@@ -1899,9 +1921,11 @@ function myTripsHtml(){
     else { label = "View results"; href = group ? `#/trip/${t.id}/results` : `#/trip/${t.id}/swipe`; st = "Swiping done"; }
     const title = t.selectedItineraryId ? itinById(t.selectedItineraryId).place : (t.hasDestination ? t.destination : "Open to anywhere");
     if(tripConfirm === t.id) return `<div class="trip-row"><div class="confirm">Delete “${esc(title)}” with its expenses and places?<button type="button" onclick="tripDel('${t.id}')">Yes, delete</button><button type="button" onclick="tripAsk(null)">Keep</button></div></div>`;
-    return `<div class="trip-row"><div><b>${esc(title)}</b><small><span class="st ${t.status}">${st}</span>${group ? "Group" : "Solo"} · ${t.days}d · ${fmtDate(t.startDate)}</small>${t.status === "decided" ? `<small class="sumline">${tripSummary(t)}</small>` : ""}<div><button type="button" class="lnk" style="padding-left:0" onclick="tripAsk('${t.id}')">Delete trip</button></div></div><a class="btn dark" href="${href}">${label}</a></div>`;
+    const pic = itinById(t.selectedItineraryId || t.deckIds[0]);
+    return `<div class="trip-row"><a class="tr-pic" href="${href}" tabindex="-1" aria-hidden="true">${pic ? `<img src="${esc(thumb(pic.image))}" alt="" loading="lazy">` : ""}</a><div class="tr-t"><span class="st ${t.status}">${st}</span><b>${esc(title)}</b><small>${group ? "Group" : "Solo"} · ${t.days} days · ${fmtDate(t.startDate)}</small>${t.status === "decided" ? `<small class="sumline">${tripSummary(t)}</small>` : ""}</div>
+      <div class="tr-a"><a class="btn dark" href="${href}">${label}</a><button type="button" class="lnk" onclick="tripAsk('${t.id}')">Delete</button></div></div>`;
   };
-  return `<section class="trips"><h2 class="sec-h" style="margin-top:0">My trips</h2>${trips.map(row).join("")}</section>`;
+  return `<section class="trips"><div class="trips-h"><h2 class="sec-h">Your trips</h2><span>${trips.length}</span></div><div class="trips-l">${trips.map(row).join("")}</div></section>`;
 }
 </script>
 
@@ -1946,13 +1970,13 @@ function pickerHtml(trips, t){
 function stEmpty(kick, title, body, seed){
   const pool = ITINERARIES.filter(i => !i.pro && i.image), n = pool.length, pick = [0, 1, 2].map(k => pool[(seed * 11 + k * 17) % n]);
   return `<section class="st-empty"><div class="se-txt"><p class="st-kick">${kick}</p><h1>${title}</h1><p>${body}</p>
-      <div class="se-act"><a class="btn" href="#/plan" onclick="freshPlan()">Start a deck &nbsp;→</a><a class="lnk" href="#/app/home">or browse the atlas</a></div></div>
-    <div class="se-prints" aria-hidden="true">${pick.map((it, k) => `<figure style="--k:${k}"><img src="${esc(it.image)}" alt="" decoding="async"><figcaption>${esc(it.place)}<small>${esc(it.region)}</small></figcaption></figure>`).join("")}</div></section>`;
+      <div class="se-act"><a class="btn" href="#/plan" onclick="freshPlan()">Start a deck</a><a class="lnk" href="#/app/home">Browse places</a></div></div>
+    <div class="se-prints" aria-hidden="true">${pick.map((it, k) => `<figure style="--k:${k}"><img src="${esc(thumb(it.image))}" alt="" decoding="async"><figcaption>${esc(it.place)}<small>${esc(it.region)}</small></figcaption></figure>`).join("")}</div></section>`;
 }
 function emptyTrips(key, name){
   const copy = key === "budget"
-    ? ["Budget · 02", "Nothing to <em>count</em> yet.", "Once your deck lands on a trip, every rupee you spend on it shows up here, split by day and by category, with a warning before you go over."]
-    : ["Places · 03", "Your map is still <em>blank</em>.", "Pick a trip from a deck and this becomes its checklist: the stops to see, the ones you loved, and the ones you rated."];
+    ? ["Budget", "Nothing to count yet.", "Once your deck lands on a trip, every rupee you spend on it shows up here, split by day and by category, with a warning before you go over."]
+    : ["Places", "No places yet.", "Pick a trip from a deck and this becomes its checklist: the stops to see, the ones you loved, and the ones you rated."];
   return shell(key, stEmpty(copy[0], copy[1], copy[2], key === "budget" ? 2 : 5));
 }
 function keepScroll(fn){ const y = window.scrollY; fn(); window.scrollTo(0, y); }
@@ -2052,7 +2076,7 @@ function viewPlaces(){
   const list = plcSeg === "visited" ? visited.sort((a,b) => (b.visitedOn || "").localeCompare(a.visitedOn || "")) : wish;
   const row = p => {
     if(plcConfirm === p.id) return `<div class="pl-row"><div class="confirm">Delete “${esc(p.name)}”?<button type="button" onclick="plcDel('${p.id}')">Yes, delete</button><button type="button" onclick="plcAsk(null)">Keep</button></div></div>`;
-    const map = p.lat != null ? `<a class="lnk" href="https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lng}#map=12/${p.lat}/${p.lng}" target="_blank" rel="noopener noreferrer">Map ↗</a>` : "";
+    const map = `<a class="lnk" href="${esc(gmapLink([p.name, p.city].filter(Boolean).join(", ") + ", India"))}" target="_blank" rel="noopener noreferrer">Google Maps ↗</a>`;
     return `<div class="pl-row"><div style="flex:1"><b>${esc(p.name)}</b><small>${esc(p.city || "No city")}</small>
       ${p.status === "visited" ? `<div class="stars">${stars(p.rating)}${p.rating ? " " : ""}<span>${p.visitedOn ? fmtDate(p.visitedOn) : ""}</span></div>${p.note ? `<p class="pnote">${esc(p.note)}</p>` : ""}` : ""}
       <div class="pl-act">${p.status === "wishlist" ? `<button type="button" class="btn dark" onclick="plcVisit('${p.id}')">Mark visited</button>` : `<button type="button" class="btn ghost" onclick="plcBack('${p.id}')">Move back to wishlist</button>`}
@@ -2116,7 +2140,7 @@ function tripSummary(t){
 
 <!-- ============================================================
      SECTION 3j — SETTINGS, ECHO (chat), AI ITINERARIES, DASHBOARD, EMAIL
-     localStorage keys: tfl_chat {userId: [...]}; Echo calls /api/echo (server). Leaflet is loaded from unpkg on the Dashboard only
+     localStorage keys: tfl_chat {userId: [...]}; Echo calls /api/echo (server). Maps are Google Maps embeds (no key)
      ============================================================ -->
 <script>
 /* ---------- settings + Anthropic API ---------- */
@@ -2345,7 +2369,7 @@ function viewDashboard(){
   const persona = p ? `<section class="pcard"><div class="lbl" style="margin-top:0">Your persona</div><div class="mega">${esc(titleCase(p.personaLabel))}</div>
     <p>${esc((OB_STYLES.find(x => x.k === p.travelStyle) || {}).t)} · ${esc(p.pace)} pace · ${esc(p.budgetTier)} budget</p>
     <div class="ichips" style="margin-top:.7rem">${p.interests.map(i => `<span class="tag">${esc(i)}</span>`).join("")}</div></section>` : "";
-  if(!D.trips.length) return shell("dashboard", `${persona}${stEmpty("Dashboard · 05", "Your story starts with <em>one trip</em>.", "Plan your first trip and this page fills with it: the states you've covered, a map of every place you've been and what each journey cost.", 8)}`);
+  if(!D.trips.length) return shell("dashboard", `${persona}${stEmpty("Dashboard", "Your travel story starts with one trip.", "Plan your first trip and this page fills with it: the states you've covered, a map of every place you've been and what each journey cost.", 8)}`);
   const decided = decidedTrips(); let budget = "";
   if(decided.length){
     const t = currentTripFor(decided), b = budgetInfo(t), lvl = b.over ? "over" : b.pct >= 80 ? "warn" : "ok";
@@ -2358,47 +2382,36 @@ function viewDashboard(){
   const dna = `<button type="button" class="dna-card" onclick="proGo('dna')"><i>🧬</i><span><b>Your Travel DNA</b><small>${isPro() ? "Your swipes, decoded into a travel personality" : "Decode your swipes into a travel personality · Pro"}</small></span><em>${isPro() ? "→" : "🔒"}</em></button>`;
   return shell("dashboard", `${persona}${dna}
     <div class="tiles"><div><span>Trips planned</span><b>${D.trips.length}</b></div><div><span>Places visited</span><b>${D.visited.length}</b></div><div><span>States covered</span><b>${D.states.size}</b></div><div><span>Total spent</span><b>${fmtAmt(D.spent)}</b></div></div>
-    <h3 class="sub-h" style="margin-top:1.6rem">Your map</h3><div id="map" class="map-box"><p class="note" style="padding:1rem">Loading map…</p></div>
-    <div class="legend"><span><i style="background:#1d9d5a"></i>Visited</span><span><i style="background:#8a8a8a"></i>Wishlist</span></div>
+    <h3 class="sub-h" style="margin-top:1.6rem">Your map</h3>${dashMapHtml(D)}
     ${budget}
     <h3 class="sub-h" style="margin-top:1.6rem">Recent activity</h3>
     ${acts.length ? acts.map(a => `<div class="act"><small>${a.d ? fmtDate(a.d) : ""}</small>${esc(a.t)}</div>`).join("") : `<p class="note">No activity yet. Log an expense or mark a place visited.</p>`}`);
 }
-let leafletP = null;
-function loadLeaflet(){
-  if(window.L) return Promise.resolve(); if(leafletP) return leafletP;
-  leafletP = new Promise((res, rej) => {
-    const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"; document.head.appendChild(css);
-    const s = document.createElement("script"); s.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
-    s.onload = () => window.L ? res() : rej(new Error("no L")); s.onerror = () => rej(new Error("load")); document.head.appendChild(s);
-    setTimeout(() => rej(new Error("timeout")), 8000);
-  });
-  leafletP.catch(() => { leafletP = null; }); return leafletP;
+/* Your map: Google Maps. One embedded map that follows the place you pick, and a link that opens
+   every place at once as a route in Google Maps. */
+function dashPts(D){
+  const seen = new Set();
+  return D.places.filter(p => p.name && !seen.has(p.name + p.city) && seen.add(p.name + p.city))
+    .map(p => ({id:p.id, name:p.name, city:p.city || "", vis:p.status === "visited", q:[p.name, p.city].filter(Boolean).join(", ") + ", India"}));
 }
-function jitter(id, k){ let h = 0; for(const c of id + k) h = (h * 31 + c.charCodeAt(0)) | 0; return ((h % 1000) / 1000 - 0.5) * 0.12; }
-function mapFallback(D){
-  const box = document.getElementById("map"); if(!box) return;
-  box.className = "map-box fallback";
-  box.innerHTML = `<div style="padding:1rem"><b style="text-transform:uppercase">Map unavailable</b><p class="note" style="margin:.3rem 0 .6rem">Here are the places you've visited instead.</p>${
-    D.visited.length ? D.visited.map(v => `<div class="act">${esc(v.name)} <small style="display:inline">· ${esc(v.city || "")}</small></div>`).join("") : `<p class="note">None yet.</p>`}</div>`;
+function dashMapHtml(D){
+  const pts = dashPts(D);
+  if(!pts.length) return `<div class="gdash"><div class="gmap gdash-map"><iframe src="${esc(gmapEmbed("India", null, 4))}" title="Map of India" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+    <p class="note">Places from your trips show up here once you've picked one.</p></div>`;
+  const first = pts.find(p => p.vis) || pts[0];
+  const route = pts.slice(0, 10), dir = route.length > 1 ? `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(route[0].q)}&destination=${encodeURIComponent(route[route.length - 1].q)}${route.length > 2 ? "&waypoints=" + encodeURIComponent(route.slice(1, -1).map(r => r.q).join("|")) : ""}` : gmapLink(route[0].q);
+  return `<div class="gdash">
+    <div class="gmap gdash-map"><iframe id="gdashFrame" src="${esc(gmapEmbed(first.q, null, 12))}" title="Map" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+    <div class="gdash-list" role="listbox" aria-label="Your places">${pts.map(p => `<button type="button" role="option" class="gdash-p${p === first ? " on" : ""}" aria-selected="${p === first}" data-q="${esc(p.q)}" onclick="dashMapPick(this)"><i class="${p.vis ? "v" : "w"}"></i><span><b>${esc(p.name)}</b><small>${esc(p.city)} · ${p.vis ? "Visited" : "Wishlist"}</small></span></button>`).join("")}</div>
+    <a class="gdash-all" href="${esc(dir)}" target="_blank" rel="noopener noreferrer">Open ${route.length > 1 ? "all as a route" : "it"} in Google Maps ↗</a>
+  </div>`;
 }
-function afterDashboard(){
-  if(!document.getElementById("map")) return;
-  const D = dashData();
-  loadLeaflet().then(() => {
-    const box = document.getElementById("map"); if(!box) return;
-    box.innerHTML = ""; const map = L.map(box, {scrollWheelZoom:false}).setView([22.5, 79], 4);
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:12, attribution:"© OpenStreetMap"}).addTo(map);
-    const pts = [];
-    D.places.filter(p => p.lat != null && p.lng != null).forEach(p => {
-      const ll = [p.lat + jitter(p.id, "a"), p.lng + jitter(p.id, "b")], vis = p.status === "visited";
-      L.circleMarker(ll, {radius:vis ? 8 : 6, color:"#fff", weight:2, fillColor:vis ? "#1d9d5a" : "#8a8a8a", fillOpacity:.95}).addTo(map).bindPopup(`<b>${esc(p.name)}</b><br>${esc(p.city || "")} · ${vis ? "visited" : "wishlist"}`);
-      pts.push(ll);
-    });
-    if(pts.length) map.fitBounds(pts, {padding:[30, 30], maxZoom:8});
-    setTimeout(() => map.invalidateSize(), 100);
-  }).catch(() => mapFallback(D));
+function dashMapPick(btn){
+  const f = document.getElementById("gdashFrame"); if(!f) return;
+  f.src = gmapEmbed(btn.dataset.q, null, 13);
+  document.querySelectorAll(".gdash-p").forEach(b => { const on = b === btn; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
 }
+function afterDashboard(){}
 
 /* ---------- Email itinerary (decided trip) ---------- */
 function emailText(t, it){

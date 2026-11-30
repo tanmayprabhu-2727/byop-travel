@@ -62,9 +62,9 @@ function proBar(itId, tid){
 }
 function proLockedItin(it){
   const g = placeInfo(it);
-  return `<div class="phone">${hdr("#/app/home", esc(it.place))}<main>
-    <div class="ihero">${itinPhoto(it)}<div class="ihero-t"><p class="reg">${esc(it.region)} · Hidden India</p><h1>${esc(it.place)}</h1></div></div>
-    <div class="ib"><div class="tags"><span class="tag pro">👑 Pro</span>${it.tags.filter(t => !STYLE_KEYS.includes(t)).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
+  return `<div class="phone st-itin">${hdr("#/app/home", esc(it.place))}<main>
+    <div class="ihero">${itinPhoto(it)}<div class="ihero-t"><p class="reg">${esc(it.region)} · Hidden India</p><h1>${esc(it.place)}</h1><p class="ihero-m">${g?.ll ? `<span>${fmtLL(g.ll)}</span>` : ""}<span>Hidden India · Pro</span></p></div></div>
+    <div class="ib" style="max-width:860px"><div class="tags"><span class="tag pro">👑 Pro</span>${it.tags.filter(t => !STYLE_KEYS.includes(t)).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
       <div class="stats"><div><span>Per person</span><b>~${fmtINR(it.costPerPerson)}</b></div><div><span>Duration</span><b>${it.days} ${it.days === 1 ? "day" : "days"}</b></div></div>
       <p class="blurb">${esc(it.blurb)}</p>
       ${g ? `<h3 class="sub-h">About ${esc(it.place)}</h3><p class="gabout">${esc(g.about)}</p>` : ""}

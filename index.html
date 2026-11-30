@@ -8,7 +8,7 @@
 <meta name="description" content="TOURLY: swipe through hand-picked Indian itineraries, match with your crew, and go.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff2f7a'/%3E%3Cstop offset='1' stop-color='%23ff8a3d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M12 1.5c-4.6 0-8.2 3.6-8.2 8.1 0 6.1 7.2 12.4 7.5 12.7.4.3.9.3 1.3 0 .3-.3 7.5-6.6 7.5-12.7 0-4.5-3.6-8.1-8.1-8.1zm0 11.7a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 
 <!-- ============================================================
      SECTION 1 — STYLES
@@ -785,6 +785,7 @@ body.in-app{background:#f3f4f6}
 @media (max-height:700px){.tbest span+span{display:none}}
 </style>
 <link rel="stylesheet" href="pro.css">
+<link rel="stylesheet" href="studio.css">
 </head>
 <body>
 <div id="root" tabindex="-1"></div>
@@ -1089,17 +1090,17 @@ function playWelcome(){
 
 /* auth handlers live in SECTION 3g (doSignup / doLogin) */
 
-/* 3c — app shell (wraps any in-app screen) */
+/* 3c — app shell (wraps any in-app screen): masthead + index navigation */
 function shell(activeKey, inner){
-  return `<div class="phone app">
+  return `<div class="phone app" data-tab="${activeKey}">
     <header class="topbar">
-      ${LOGO("#/app/home")}
+      <a class="st-brand" href="#/app/home" aria-label="TOURLY home"><b>Tour<i>ly</i></b><small>An atlas of India</small></a>
+      <nav class="tabbar" aria-label="Main">
+        ${TABS.map((t, i)=>`<a class="tab${t.key===activeKey?" active":""}" href="${t.hash}" ${t.key===activeKey?'aria-current="page"':""}><span class="ic">${t.icon}</span>${t.label}<sup>0${i+1}</sup></a>`).join("")}
+      </nav>
       ${topbarUser()}
     </header>
-    <main class="screen">${inner}</main>
-    <nav class="tabbar" aria-label="Main">
-      ${TABS.map(t=>`<a class="tab${t.key===activeKey?" active":""}" href="${t.hash}" ${t.key===activeKey?'aria-current="page"':""}><span class="ic">${t.icon}</span>${t.label}</a>`).join("")}
-    </nav></div>`;
+    <main class="screen">${inner}</main></div>`;
 }
 
 /* 3d — home / discover */
@@ -1107,46 +1108,69 @@ function itinPhoto(it, cls){
   return `<div class="photo ${cls||""}" style="background:${it.bg}"><span class="em">${it.emoji}</span>${it.image ? `<img src="${esc(it.image)}" alt="${esc(it.place)}" draggable="false" onerror="this.remove()">` : ""}</div>`;
 }
 function itinCard(it){
-  const tags = it.tags.filter(t => !STYLE_KEYS.includes(t)).slice(0,2);
   const inf = placeInfo(it), q = [it.place, it.region, ...(inf?.aka || []), ...it.tags, inf ? THEMES.find(t => t.key === inf.theme)?.label : "", ...(inf?.see || []), inf?.about || "", it.blurb].join(" ").toLowerCase().replace(/[^a-z0-9 ]/g, " ");
   const lock = it.pro && !isPro();
-  return `<button class="card${lock ? " locked" : ""}" type="button" data-id="${it.id}" data-q="${esc(q)}" onclick="location.hash='#/itinerary/${it.id}'" aria-label="${esc(it.place)}, ${it.days} ${it.days===1?"day":"days"}">
-    <div class="hero-img" style="background:${it.bg}">${it.pro ? `<span class="pro-lock-b">${lock ? "🔒" : "👑"} PRO</span>` : ""}<span class="days">${it.days} ${it.days===1?"day":"days"}</span>${it.emoji}<img src="${esc(it.image)}" alt="" draggable="false" loading="lazy" onerror="this.remove()"></div>
-    <div class="body"><h4>${esc(it.place)}</h4>
-      <p class="cost">${esc(it.region)} · <b>~${fmtINR(it.costPerPerson)}</b> pp</p>
-      <div class="tags">${tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div></div>
+  return `<button class="card${lock ? " locked" : ""}" type="button" data-id="${it.id}" data-q="${esc(q)}" onclick="openItin(this,${it.id})" aria-label="${esc(it.place)}, ${it.days} ${it.days===1?"day":"days"}">
+    <div class="hero-img" style="background:${it.bg}">${it.pro ? `<span class="pro-lock-b">${lock ? "LOCKED · PRO" : "PRO"}</span>` : ""}<span class="days">${it.days} ${it.days===1?"day":"days"}</span><img src="${esc(it.image)}" alt="" draggable="false" loading="lazy" decoding="async" onerror="this.remove()"></div>
+    <div class="body"><span class="st-no">${String(it.id).padStart(3,"0")}</span><h4>${esc(it.place)}</h4>
+      <p class="cost">${esc(it.region)} · <b>₹${Math.round(it.costPerPerson/1000)}k</b></p></div>
   </button>`;
 }
+const titleCase = t => String(t).toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase());
+const ROMAN = ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"];
+const fmtLL = ll => ll ? `${Math.abs(ll[0]).toFixed(2)}°${ll[0] >= 0 ? "N" : "S"} ${Math.abs(ll[1]).toFixed(2)}°${ll[1] >= 0 ? "E" : "W"}` : "";
+const splitWords = (txt, start) => txt.split(" ").map((w, i) => `<span class="w"><span style="--i:${start + i}">${w}</span></span>`).join(" ");
+function placeOfDay(){
+  const pool = ITINERARIES.filter(i => (!i.pro || isPro()) && i.image);
+  const d = new Date(), doy = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
+  return pool[(doy * 7) % pool.length];
+}
 function viewHome(){
-  const rows = THEMES.map(th => {
-    const list = ITINERARIES.filter(i => !i.pro && itinTheme(i) === th.key);
-    if(!list.length) return "";
-    return `<div class="trow"><div class="row-h"><h3>${th.emoji} ${th.label}</h3><span>${list.length} trips</span></div>
-      <div class="hscroll">${list.map(itinCard).join("")}</div></div>`;
-  }).join("");
+  const u = currentUser(), first = u ? u.name.split(/\s+/)[0] : "traveller";
+  const themes = THEMES.map(th => ({th, list:ITINERARIES.filter(i => !i.pro && itinTheme(i) === th.key)})).filter(x => x.list.length);
   const hidden = ITINERARIES.filter(i => i.pro);
-  const proRow = `<div class="trow pro-row"><div class="row-h"><h3>👑 Hidden India ${PRO_PILL}</h3><span>${hidden.length} trips</span></div>
-      <div class="hscroll">${hidden.map(itinCard).join("")}</div></div>`;
+  const arrows = `<div class="st-arrows"><button type="button" onclick="rowScroll(this,-1)" aria-label="Scroll back">←</button><button type="button" onclick="rowScroll(this,1)" aria-label="Scroll on">→</button></div>`;
+  const chapter = (id, n, label, list, cls) => `<section class="trow${cls ? " " + cls : ""}" id="${id}"><div class="row-h"><h3><i>${n}</i>${label}</h3><span>${list.length} trips</span>${arrows}</div>
+      <div class="hscroll">${list.map(itinCard).join("")}</div></section>`;
+  const order = isPro() ? [{id:"ch-hidden", pro:true}, ...themes] : [...themes, {id:"ch-hidden", pro:true}];
+  let rows = "", chaps = "";
+  order.forEach((x, i) => {
+    const n = ROMAN[i] || i + 1;
+    if(x.pro){ rows += chapter("ch-hidden", n, `Hidden India ${PRO_PILL}`, hidden, "pro-row"); chaps += `<button type="button" data-to="ch-hidden" onclick="toChapter('ch-hidden')"><i>${n}</i>Hidden India</button>`; }
+    else { rows += chapter("ch-" + x.th.key, n, esc(x.th.label), x.list); chaps += `<button type="button" data-to="ch-${x.th.key}" onclick="toChapter('ch-${x.th.key}')"><i>${n}</i>${esc(x.th.label)}</button>`; }
+  });
   const nPlaces = new Set(ITINERARIES.filter(i => !i.pro).map(i => i.place)).size, nPro = new Set(hidden.map(i => i.place)).size;
-  return shell("home", `
-    <section class="plan-hero" style="--hero-img:url('images/varkala.jpg')">
-      <span class="kick">New deck</span>
-      <h1>Find your perfect travel match</h1>
-      <p>Answer a few quick questions and we'll deal you trips that fit you, your wallet and your crew.</p>
-      <div class="chips">
-        <span class="chip">Solo or group</span><span class="chip">Budget</span>
-        <span class="chip">Your persona</span><span class="chip">Destination</span>
-      </div>
-      <a class="btn light" href="#/plan" onclick="freshPlan()">Start a deck</a>
+  const total = isPro() ? nPlaces + nPro : nPlaces, trips = ITINERARIES.length - (isPro() ? 0 : hidden.length);
+  const h = new Date().getHours(), part = h < 5 ? "Still up" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+  const f = placeOfDay(), fi = placeInfo(f);
+  const today = new Date().toLocaleDateString("en-IN", {weekday:"long", day:"numeric", month:"long"});
+  return shell("home", `<div class="st-home" id="stHome">
+    <section class="st-mast">
+      <div class="st-dateline"><span>${today}</span><span>${total} places · ${trips} routes</span></div>
+      <h1 class="st-greet">${splitWords(part + ",", 0)} <em>${splitWords(esc(first) + ".", 2)}</em><br>${splitWords("Where does India take you next?", 4)}</h1>
+    </section>
+    <button type="button" class="st-feature" onclick="openItin(this,${f.id})" aria-label="Place of the day: ${esc(f.place)}">
+      <figure><img src="${esc(f.image)}" alt="" decoding="async" fetchpriority="high"></figure>
+      <div class="f-top"><span>Place of the day</span><span>${fmtLL(fi?.ll)}</span></div>
+      <div class="f-txt"><h2>${esc(f.place)}</h2>
+        <div><p>${esc(f.blurb)}</p><div class="f-meta" style="margin-top:.9rem"><span>${esc(f.region)}</span><span>${f.days} days</span><span>~${fmtINR(f.costPerPerson)} pp</span>${fi?.best ? `<span>Best ${esc(fi.best.split(/[;(.,]/)[0].trim())}</span>` : ""}</div></div>
+        <span class="f-go">Read the guide <i>→</i></span></div>
+    </button>
+    <section class="st-deck">
+      <div><p class="st-kick">The deck</p><h2>Not sure where? <em>Let the deck decide.</em></h2></div>
+      <div><ol class="st-steps"><li>Solo, or with your crew<span>1 min</span></li><li>Dates, days and budget</li><li>Your travel persona</li><li>A place in mind, or none at all</li></ol>
+        <a class="btn" href="#/plan" onclick="freshPlan()">Start a deck &nbsp;→</a></div>
     </section>
     ${proBanner()}
-    <h2 class="sec-h">Explore ${isPro() ? nPlaces + nPro : nPlaces} places</h2>
-    <p class="sec-sub">${ITINERARIES.length - (isPro() ? 0 : hidden.length)} ready-made trips with a local guide to each place${isPro() ? ", Hidden India included" : `, plus ${nPro} more with Pro`}. Tap one for the full plan.</p>
-    <label class="dsearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-3.6-3.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-      <input id="dSearch" type="search" placeholder="Search places, states or vibes" autocomplete="off" oninput="homeSearch(this.value)" aria-label="Search places"></label>
-    <p class="dnone" id="dNone" hidden>No trips match that yet. Try a state name or a word like <b>trek</b> or <b>temple</b>.</p>
-    ${isPro() ? proRow + rows : rows + proRow}
-    ${myTripsHtml()}`);
+    <div class="st-head"><h2>The <em>atlas</em></h2><p>${trips} ready-made trips, each with a local guide${isPro() ? ", Hidden India included" : `. ${nPro} more open with Pro`}.</p></div>
+    <div class="st-index">
+      <label class="dsearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m20 20-3.6-3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <input id="dSearch" type="search" placeholder="Search ${total} places, states or moods…" autocomplete="off" oninput="homeSearch(this.value)" aria-label="Search places"><kbd aria-hidden="true">/</kbd></label>
+      <nav class="st-chaps" aria-label="Chapters">${chaps}</nav>
+    </div>
+    <p class="dnone" id="dNone" hidden>Nothing in the atlas matches that yet. Try a state, or a word like <b>trek</b> or <b>temple</b>.</p>
+    ${rows}
+    ${myTripsHtml()}</div>`);
 }
 
 function homeSearch(v){
@@ -1158,6 +1182,7 @@ function homeSearch(v){
     const s = r.querySelector(".row-h span"); if(s) s.textContent = `${n} trip${n === 1 ? "" : "s"}`;
   });
   const e = document.getElementById("dNone"); if(e) e.hidden = any;
+  document.getElementById("stHome")?.classList.toggle("searching", !!words.length);
 }
 
 /* 3e — placeholders (replace each as its phase lands) */
@@ -1386,7 +1411,7 @@ function viewOnboarding(){
       <div class="bar"><i style="width:100%"></i></div>
       <div class="ob-body reveal">
         <div class="eyebrow">Meet your traveller</div>
-        <h1 class="mega">${esc(p.personaLabel)}</h1>
+        <h1 class="mega">${esc(titleCase(p.personaLabel))}</h1>
         <p class="desc">You ${STYLE_LINE[p.travelStyle]}, ${PACE_LINE[p.pace]}</p>
         <div class="facts">
           <div><span>Style</span>${esc((OB_STYLES.find(x=>x.k===p.travelStyle)||{}).t)}</div>
@@ -1446,16 +1471,22 @@ const hdr = (back, title, right) => `<div class="plan-top"><a class="back-btn" h
 
 /* ---------- itinerary body (shared by Discover detail, swipe card, double-down, decided) ---------- */
 function itinBody(it){
-  return `<div class="ihero">${itinPhoto(it)}<div class="ihero-t"><p class="reg">${esc(it.region)} · ${itinKind(it)}</p><h1>${esc(it.place)}</h1></div></div>
-  <div class="ib">
-    <div class="tags">${it.ai ? `<span class="tag ai">AI</span>` : ""}${it.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>
-    <div class="stats"><div><span>Per person</span><b>~${fmtINR(it.costPerPerson)}</b></div><div><span>Duration</span><b>${it.days} ${it.days===1?"day":"days"}</b></div></div>
-    <p class="blurb">${esc(it.blurb)}</p>
-    ${guideTop(placeInfo(it), it.place)}
-    <h3 class="sub-h">Day by day</h3>
-    <ol class="plan">${it.plan.map(d=>`<li><span class="dn" data-n="${d.day}">DAY ${d.day}</span><b>${esc(d.title)}</b><ul>${d.stops.map(s=>`<li>${esc(s)}</li>`).join("")}</ul></li>`).join("")}</ol>
-    ${guideBottom(placeInfo(it))}
-  </div>`;
+  const g = placeInfo(it), days = `${it.days} ${it.days===1?"day":"days"}`;
+  return `<div class="ihero">${itinPhoto(it)}<div class="ihero-t"><p class="reg">${esc(it.region)} · ${itinKind(it)}</p><h1>${esc(it.place)}</h1>
+    <p class="ihero-m">${g?.ll ? `<span>${fmtLL(g.ll)}</span>` : ""}<span>${days}</span><span>~${fmtINR(it.costPerPerson)} per person</span>${g?.best ? `<span>Best ${esc(g.best.split(/[;(.,]/)[0].trim())}</span>` : ""}</p></div></div>
+  <div class="ib"><div class="ib-grid">
+    <aside class="ib-side">
+      <div class="stats"><div><span>Per person</span><b>~${fmtINR(it.costPerPerson)}</b></div><div><span>Duration</span><b>${days}</b></div></div>
+      <div class="tags">${it.ai ? `<span class="tag ai">AI</span>` : ""}${it.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>
+    </aside>
+    <article class="ib-main">
+      <p class="blurb">${esc(it.blurb)}</p>
+      ${guideTop(g, it.place)}
+      <h3 class="sub-h">Day by day</h3>
+      <ol class="plan">${it.plan.map(d=>`<li><span class="dn" data-n="${d.day}">DAY ${d.day}</span><b>${esc(d.title)}</b><ul>${d.stops.map(s=>`<li>${esc(s)}</li>`).join("")}</ul></li>`).join("")}</ol>
+      ${guideBottom(g)}
+    </article>
+  </div></div>`;
 }
 const G_ICON = {
   best:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></svg>',
@@ -1485,7 +1516,7 @@ const shortBest = s => s.split(/[;,]/)[0].replace(/\b(January|February|March|Apr
 function viewItinerary(id){
   const it = itinById(id); if(!it) return hdr("#/app/home","Not found") + `<main class="screen"><p>That itinerary doesn't exist.</p></main>`;
   if(it.pro && !isPro()) return proLockedItin(it);
-  return `<div class="phone">${hdr("#/app/home", esc(it.place))}<main>${itinBody(it)}<div class="ib" style="padding-top:0">${proBar(it.id)}</div></main>
+  return `<div class="phone st-itin">${hdr("#/app/home", esc(it.place))}<main>${itinBody(it)}<div class="ib" style="padding-top:0">${proBar(it.id)}</div></main>
     <div class="ob-foot"><button class="btn dark" type="button" onclick="planFrom(${it.id})">Plan this trip</button></div></div>`;
 }
 function planFrom(id){
@@ -1755,7 +1786,7 @@ function viewTripDetail(tid, iid){
   const t = getTrip(tid), it = itinById(iid);
   if(!it) return hdr("#/app/home","Not found");
   const solo = t.mode === "solo";
-  return `<div class="phone">${hdr(`#/trip/${t.id}/swipe`, esc(it.place))}<main>${itinBody(it)}</main>
+  return `<div class="phone st-itin">${hdr(`#/trip/${t.id}/swipe`, esc(it.place))}<main>${itinBody(it)}</main>
     <div class="ob-foot">${solo ? `<button class="btn dark" type="button" onclick="pickTrip('${t.id}',${it.id})">Pick this trip</button>`
       : `<a class="btn ghost" href="#/trip/${t.id}/results" style="text-align:center">Group results</a>`}</div></div>`;
 }
@@ -1833,7 +1864,7 @@ function viewDecided(tid){
   if(!it) return `<div class="phone">${hdr("#/app/home","Trip")}<main class="screen"><p>This trip hasn't been decided yet.</p><div class="stack-btns"><a class="btn dark" href="#/trip/${t.id}/${t.mode==="group"?"results":"swipe"}">Back to the deck</a></div></main></div>`;
   const est = it.costPerPerson * t.travellers, over = est > t.budget;
   const back = key === "leader" && currentUser() ? "#/app/home" : `#/trip/${t.id}/results`;
-  return `<div class="phone">${hdr(back, "Decided")}<main>${itinBody(it)}
+  return `<div class="phone st-itin">${hdr(back, "Decided")}<main>${itinBody(it)}
     <div class="ib" style="padding-top:0"><h3 class="sub-h">Your trip</h3><ul class="members" style="margin-top:0;border:0">
       <li>Dates<span>${fmtDate(t.startDate)} to ${fmtDate(addDays(t.startDate, Math.max(it.days, 1) - 1))}</span></li>
       <li>Travellers<span>${t.travellers}</span></li>
@@ -1911,9 +1942,18 @@ function pickerHtml(trips, t){
   return `<label class="lbl" for="tripSel" style="margin-top:0">Trip</label><select id="tripSel" class="plain-in" onchange="selectTrip(this.value)">${
     trips.slice().reverse().map(x => `<option value="${x.id}" ${x.id === t.id ? "selected" : ""}>${esc(tripTitle(x))} · ${fmtDate(x.startDate)}</option>`).join("")}</select>`;
 }
+/* editorial empty state: a few prints scattered on the table, and one clear next step */
+function stEmpty(kick, title, body, seed){
+  const pool = ITINERARIES.filter(i => !i.pro && i.image), n = pool.length, pick = [0, 1, 2].map(k => pool[(seed * 11 + k * 17) % n]);
+  return `<section class="st-empty"><div class="se-txt"><p class="st-kick">${kick}</p><h1>${title}</h1><p>${body}</p>
+      <div class="se-act"><a class="btn" href="#/plan" onclick="freshPlan()">Start a deck &nbsp;→</a><a class="lnk" href="#/app/home">or browse the atlas</a></div></div>
+    <div class="se-prints" aria-hidden="true">${pick.map((it, k) => `<figure style="--k:${k}"><img src="${esc(it.image)}" alt="" decoding="async"><figcaption>${esc(it.place)}<small>${esc(it.region)}</small></figcaption></figure>`).join("")}</div></section>`;
+}
 function emptyTrips(key, name){
-  return shell(key, `<section style="padding:2rem 0"><h1 class="mega">No decided trips yet</h1><p class="ob-hint">Swipe through a deck and pick a trip, then come back to ${name}.</p>
-    <a class="btn dark" href="#/app/home" style="text-transform:uppercase;letter-spacing:.06em">Go to Discover</a></section>`);
+  const copy = key === "budget"
+    ? ["Budget · 02", "Nothing to <em>count</em> yet.", "Once your deck lands on a trip, every rupee you spend on it shows up here, split by day and by category, with a warning before you go over."]
+    : ["Places · 03", "Your map is still <em>blank</em>.", "Pick a trip from a deck and this becomes its checklist: the stops to see, the ones you loved, and the ones you rated."];
+  return shell(key, stEmpty(copy[0], copy[1], copy[2], key === "budget" ? 2 : 5));
 }
 function keepScroll(fn){ const y = window.scrollY; fn(); window.scrollTo(0, y); }
 function openSheet(inner, label){
@@ -2302,11 +2342,10 @@ function dashData(){
 }
 function viewDashboard(){
   const D = dashData(), p = getProfile(D.u.id);
-  const persona = p ? `<section class="pcard"><div class="lbl" style="margin-top:0">Your persona</div><div class="mega">${esc(p.personaLabel)}</div>
+  const persona = p ? `<section class="pcard"><div class="lbl" style="margin-top:0">Your persona</div><div class="mega">${esc(titleCase(p.personaLabel))}</div>
     <p>${esc((OB_STYLES.find(x => x.k === p.travelStyle) || {}).t)} · ${esc(p.pace)} pace · ${esc(p.budgetTier)} budget</p>
     <div class="ichips" style="margin-top:.7rem">${p.interests.map(i => `<span class="tag">${esc(i)}</span>`).join("")}</div></section>` : "";
-  if(!D.trips.length) return shell("dashboard", `${persona}<section style="padding:1.4rem 0"><h1 class="mega">Nothing to show yet</h1><p class="ob-hint">Plan your first trip and your stats, map and budget will appear here.</p>
-    <a class="btn dark" href="#/plan" onclick="freshPlan()" style="text-transform:uppercase;letter-spacing:.06em">Plan a trip</a></section>`);
+  if(!D.trips.length) return shell("dashboard", `${persona}${stEmpty("Dashboard · 05", "Your story starts with <em>one trip</em>.", "Plan your first trip and this page fills with it: the states you've covered, a map of every place you've been and what each journey cost.", 8)}`);
   const decided = decidedTrips(); let budget = "";
   if(decided.length){
     const t = currentTripFor(decided), b = budgetInfo(t), lvl = b.over ? "over" : b.pct >= 80 ? "warn" : "ok";
@@ -2978,6 +3017,7 @@ async function boot(){
 </script>
 
 <script src="pro.js"></script>
+<script src="studio.js"></script>
 
 <!-- ============================================================
      SECTION 4 — ROUTER (hash routing)
@@ -3015,6 +3055,9 @@ function curPath(){ return (location.hash.replace(/^#/,"") || "/").replace(/\/+$
 let lastPath = null;
 function render(){
   if(!booted) return;
+  if(window.studioTransition) studioTransition(renderNow, curPath(), lastPath); else renderNow();
+}
+function renderNow(){
   const path = curPath(), hit = resolve(path), rootEl = document.getElementById("root");
   if(!hit){ location.replace("#/"); return; }
   let to = null; try{ to = guard(path); }catch(e){ console.error(e); }
@@ -3032,6 +3075,7 @@ function render(){
   try{ html = hit.route.view(...hit.params); }catch(e){ console.error(e); html = errorScreen(); failed = true; }
   rootEl.innerHTML = html;
   window.scrollTo(0,0);
+  if(window.studioAfter) try{ studioAfter(); }catch(e){ console.error(e); }
   if(!failed && path.startsWith("/app/") && welcomePending()) playWelcome();
   if(!failed && hit.route.after){ try{ hit.route.after(...hit.params); }catch(e){ console.error(e); } }
   if(keep){ const el = keep.id ? document.getElementById(keep.id) : rootEl.querySelectorAll("[aria-pressed]")[keep.idx]; if(el) el.focus({preventScroll:true}); }

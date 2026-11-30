@@ -29,3 +29,37 @@ All photos come from Wikimedia Commons and are used under their free licences. T
 | images/udaipur.jpg | Jakub Hałun | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:20191207_City_Palace,_Mohan_Temple_and_Lake_Pichola,_Udaipur,_1523_7262.jpg |
 | images/varkala.jpg | Ganesh Mohan T | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Varkala_cliff_06.jpg |
 | images/food.jpg | Melanie M | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:A_Thali,_famous_South_Indian_meal_served_on_a_banana_leaf.jpg |
+| images/manali.jpg | Madhumita Das | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Paragliders_at_Solang_Valley,_Manali.jpg |
+| images/varanasi.jpg | Marcin Białek | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Varanasi_Munshi_Ghat3.jpg |
+| images/agra.jpg | MarcBW | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Taj_Mahal_Tomb_at_sunrise.JPG |
+| images/jaisalmer.jpg | Pinakpani | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Sam_sand_dunes_at_Jaisalmer_in_Rajasthan_05.jpg |
+| images/jodhpur.jpg | Dinesh Valke from Thane, India | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:..._the_blue_city,_Jodhpur_viewed_from_Mehrangarh_(31745635158).jpg |
+| images/pushkar.jpg | Vyacheslav Argenberg | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Pushkar,_India,_Pushkar_Lake_and_Ghats,_Twilight.jpg |
+| images/amritsar.jpg | Jasleen Kaur | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Akal_Takht_and_Harmandir_Sahib,_Amritsar,_Punjab,_India.jpg |
+| images/mysuru.jpg | Hari R | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Mysore_Palace_(1).jpg |
+| images/ooty.jpg | This Photo was taken by Timothy A. Gonsalves.  Feel free to use my photos, but p | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Tea_Fields_Nilgiris_Ranges_Mynala_Dec25_A7CR_09866.jpg |
+| images/pondicherry.jpg | Sanyam Bahga | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Beach_Promenade_at_Pondicherry_panorama.jpg |
+| images/madurai.jpg | Richard Mortel from Riyadh, Saudi Arabia | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Gopuram_of_the_Meenakshi_Temple_at_Madurai.jpg |
+| images/kochi.jpg | This Photo was taken by Timothy A. Gonsalves.  Feel free to use my photos, but p | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Chinese_Fishing_Net_Raising_Birds_Sunrise_Ashtamudi_Kollam_Mar22_A7C_01784.jpg |
+| images/wayanad.jpg | Vinayaraj | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Banasura_hills_from_View_Point_Wayanad_Resort,_Pulinjal_(63).jpg |
+| images/khajuraho.jpg | Marcin Białek | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Khajuraho_Devi_Jagadambi_Temple_2010.jpg |
+| images/ranthambore.jpg | Sagargadkari1611 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Lakes_in_Ranthambore.jpg |
+| images/corbett.jpg | Giles Laurent | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:023_Indian_peafowl_in_Jim_Corbett_National_Park_Photo_by_Giles_Laurent.jpg |
+| images/nainital.jpg | Slyronit | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Nainital_Lake_02.jpg |
+| images/dharamshala.jpg | Rignam Wangkhang | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:McLeod_Ganj_Dharamkot_Dharmsala_Himachal_Pradesh_India_April_2014.jpg |
+| images/kasol.jpg | Pinakpani | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Parvati_valley_near_Kasol,_Kullu_district_in_Himachal_03.jpg |
+| images/meghalaya.jpg | Jyotishkardey | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Nohkalikai_Falls_of_Cherrapunji_in_summer.jpg |
+| images/kaziranga.jpg | Tisha Mukherjee | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Indian_rhinoceros_in_Kaziranga_National_Park_March_2025_by_Tisha_Mukherjee_04.jpg |
+| images/tawang.jpg | Vikramjit Kakati | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Tawang_Monastery_(Tibetan_Buddhist).jpg |
+| images/chikmagalur.jpg | RakeshRaju M | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Mullayanagiri,_Chikmagalur_district_of_Karnataka.jpg |
+| images/mumbai.jpg | Joe Ravi | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Gateway_Of_India.jpg |
+| images/ellora.jpg | Vyacheslav Argenberg | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Ellora_Caves,_India,_Rock-cut_monastery_temple_caves.jpg |
+| images/kutch.jpg | Rudolph.A.furtado | CC0 | https://commons.wikimedia.org/wiki/File:%27WHITE_DESERT%27_at_Dhordo_in_Great_Rann_of_Kutch.JPG |
+| images/konark.jpg | Joydeep | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Konark_Sun_Temple_Puri_district,_Odisha,_India_1.jpg |
+| images/kolkata.jpg | rajaraman sundaram | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Cantilever_howrah_bridge%5E_kolkatta_-_panoramio.jpg |
+| images/delhi.jpg | Onlineolddelhi | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Humayun_Tomb_in_Delhi-Front_view.JPG |
+| images/hyderabad.jpg | TheAafi | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Charminar,_Hyderabad,_11-12-2022.jpg |
+| images/gir.jpg | Murali K | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:A_lion_at_Gir_Forest_National_Park,_India_02.jpg |
+| images/kodaikanal.jpg | yjenith | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Kodaikanal_lake_view.jpg |
+| images/mahabalipuram.jpg | Bernard Gagnon | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Shore_Temple_01.jpg |
+| images/kanyakumari.jpg | Adityan Ramkumar Budhisigamani | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Vivekananda_Rock,_Kanyakumari,_India.jpg |

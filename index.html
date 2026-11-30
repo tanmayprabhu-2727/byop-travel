@@ -318,7 +318,7 @@ body.in-app{background:#efe3d2}
 .sumline{display:block;margin-top:.15rem;font-size:.7rem!important;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink)!important}
 select.plain-in{appearance:auto}
 
-/* 1j — Titu, dashboard, settings, AI tag */
+/* 1j — Echo, dashboard, settings, AI tag */
 .warnbox{margin-top:1rem;padding:.8rem 1rem;border:1px solid #a86a00;border-radius:14px;background:#fdf1d8;color:#6b4300;font-size:.82rem}
 .tag.ai{background:var(--ink);color:var(--bg);font-weight:900}
 .chat-head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid var(--ink);padding-bottom:.7rem}
@@ -355,7 +355,7 @@ select.plain-in{appearance:auto}
 .act small{display:block;font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 textarea.plain-in{resize:vertical;font-size:.85rem}
 
-/* 1f — placeholders (budget, places, titu, dashboard, plan) */
+/* 1f — placeholders (budget, places, echo, dashboard, plan) */
 .ph{text-align:center;padding:3rem 1rem}
 .ph .big{font-size:4rem;margin-bottom:.8rem}
 .ph h1{font-size:2rem}
@@ -442,7 +442,7 @@ const ITINERARIES = [
    image:"./images/darjeeling.jpg", emoji:"☕", bg:"linear-gradient(150deg,#b7e3a8,#3f8f5a)",
    blurb:"Tea terraces, a toy train and sunrise over the highest peaks you can see from a hill station.",
    plan:P(["Toy train and tea","Joy ride on the Himalayan Railway","Tea estate tasting at Happy Valley","Mall Road evening walk"],
-          ["Tiger Hill sunrise","Pre-dawn drive to Tiger Hill","Batasia Loop","Mountaineering Institute and zoo"],
+          ["Tiger Hill sunrise","Pre-dawn drive to Tiger Hill","Batasia Loop","Mountaineering Insechote and zoo"],
           ["Monasteries and momos","Ghoom Monastery","Peace Pagoda","Breakfast at Glenary's, then depart"])},
   {id:4, place:"Kashmir", region:"Jammu & Kashmir", tags:["photography","road trips","food","relaxed"], days:5, costPerPerson:38000,
    image:"./images/kashmir.jpg", emoji:"🛶", bg:"linear-gradient(150deg,#a8d8f0,#3a6fa8)",
@@ -515,7 +515,7 @@ const TABS = [
   {key:"home",      label:"Discover",  icon:"🧭", hash:"#/app/home"},
   {key:"budget",    label:"Budget",    icon:"💸", hash:"#/app/budget"},
   {key:"places",    label:"Places",    icon:"📍", hash:"#/app/places"},
-  {key:"titu",      label:"Titu",      icon:"💬", hash:"#/app/titu"},
+  {key:"echo",      label:"Echo",      icon:"💬", hash:"#/app/echo"},
   {key:"dashboard", label:"Dashboard", icon:"📊", hash:"#/app/dashboard"}
 ];
 </script>
@@ -1043,7 +1043,7 @@ function createTrip(deckIds, ai){
   }
   if(ai) t.aiItineraries = ai;   // AI-generated itineraries are stored on the trip only
   saveTrip(t); lsDel(LS2.plan); pl = null;
-  go(`/trip/${t.id}/swipe`); if(ai) toast("Titu drew up 3 ideas for you");
+  go(`/trip/${t.id}/swipe`); if(ai) toast("Echo drew up 3 ideas for you");
 }
 function plNoDest(){ pl.data.hasDestination = false; pl.data.destination = ""; pl.view = "step"; finishPlan(); }
 function plChangeDest(){ pl.view = "step"; pl.step = 5; savePlanDraft(); render(); }
@@ -1053,7 +1053,7 @@ function viewPlan(){
   const d = pl.data, s = pl.step;
   if(pl.view === "loading"){
     return `<div class="phone ob"><div class="ob-top"><a class="logo" href="#/app/home"><i>✈️</i>Tinder For Travel</a></div><div class="bar"><i style="width:90%"></i></div>
-      <div class="ob-body"><h1 class="mega">Asking Titu</h1><p class="ob-hint">We don't have “${esc(d.destination)}” yet, so we're drawing up three ideas just for you. This takes a few seconds.</p><div class="bub bot typing" style="display:inline-flex"><i></i><i></i><i></i></div></div></div>`;
+      <div class="ob-body"><h1 class="mega">Asking Echo</h1><p class="ob-hint">We don't have “${esc(d.destination)}” yet, so we're drawing up three ideas just for you. This takes a few seconds.</p><div class="bub bot typing" style="display:inline-flex"><i></i><i></i><i></i></div></div></div>`;
   }
   if(pl.view === "nomatch"){
     return `<div class="phone ob"><div class="ob-top"><a class="logo" href="#/app/home"><i>✈️</i>Tinder For Travel</a></div><div class="bar"><i style="width:100%"></i></div>
@@ -1496,13 +1496,13 @@ function tripSummary(t){
 </script>
 
 <!-- ============================================================
-     SECTION 3j — SETTINGS, TITU (chat), AI ITINERARIES, DASHBOARD, EMAIL
-     localStorage keys: tfl_chat {userId: [...]}; Titu calls /api/titu (server). Leaflet is loaded from unpkg on the Dashboard only
+     SECTION 3j — SETTINGS, ECHO (chat), AI ITINERARIES, DASHBOARD, EMAIL
+     localStorage keys: tfl_chat {userId: [...]}; Echo calls /api/echo (server). Leaflet is loaded from unpkg on the Dashboard only
      ============================================================ -->
 <script>
 /* ---------- settings + Anthropic API ---------- */
 const K_CHAT = "tfl_chat";
-const aiKey = () => !!authUser;   // Titu runs on the server (/api/titu) for every signed-in user
+const aiKey = () => !!authUser;   // Echo runs on the server (/api/echo) for every signed-in user
 function openSettings(){
   const u = currentUser(); if(!u) return;
   const pending = dirtyKeys().length;
@@ -1512,11 +1512,11 @@ function openSettings(){
     <p class="note">Your persona, trips, budget, places and chats are saved to your account, so they follow you to any device you log in on.</p>
     <div class="stack-btns">${pending ? `<button class="btn dark" type="button" onclick="flushUserState().then(() => { closeModal(); toast(dirtyKeys().length ? 'Still offline. Will retry.' : 'Synced'); })">Sync now</button>` : ""}<button class="btn ghost" type="button" onclick="closeModal()">Close</button></div>`, "Account");
 }
-async function callTitu(payload){
+async function callEcho(payload){
   if(!sb) throw new TypeError("offline");
   const {data} = await sb.auth.getSession(), token = data && data.session && data.session.access_token;
   if(!token){ const e = new Error("signed out"); e.status = 401; throw e; }
-  const r = await fetch("/api/titu", {method:"POST", headers:{"content-type":"application/json", "authorization":"Bearer " + token}, body:JSON.stringify(payload)});
+  const r = await fetch("/api/echo", {method:"POST", headers:{"content-type":"application/json", "authorization":"Bearer " + token}, body:JSON.stringify(payload)});
   let j = {}; try{ j = await r.json(); }catch(_){}
   if(!r.ok){ const e = new Error(j.error || ("HTTP " + r.status)); e.status = r.status; throw e; }
   return String(j.text || "").trim();
@@ -1553,7 +1553,7 @@ function validateAI(raw){
 }
 async function aiItineraries(d, p){
   const perPerson = Math.round(d.budget / Math.max(1, d.travellers));
-  const text = await callTitu({mode:"itineraries", destination:d.destination.trim(), travelStyle:p.travelStyle, pace:p.pace, interests:p.interests, perPerson});
+  const text = await callEcho({mode:"itineraries", destination:d.destination.trim(), travelStyle:p.travelStyle, pace:p.pace, interests:p.interests, perPerson});
   const items = validateAI(text); if(!items) throw new Error("bad json"); return items;
 }
 async function aiPlan(){
@@ -1565,11 +1565,11 @@ async function aiPlan(){
   }catch(e){ if(pl !== ref) return; pl.view = "nomatch"; pl.aiFailed = true; render(); }
 }
 
-/* ---------- Titu chat ---------- */
-let tituBusy = false, tituError = null;
+/* ---------- Echo chat ---------- */
+let echoBusy = false, echoError = null;
 function getChat(uid){ return cleanChat(lsObj(K_CHAT)[uid]); }
 function saveChat(uid, arr){ const all = lsObj(K_CHAT); all[uid] = arr.slice(-200); lsSet(K_CHAT, all); }
-function tituState(){
+function echoState(){
   const u = currentUser(), prof = getProfile(u.id), trips = decidedTrips();
   let t = null, it = null; if(trips.length){ t = currentTripFor(trips); it = itinById(t.selectedItineraryId); }
   return {u, prof, t, it};
@@ -1587,12 +1587,12 @@ function tripPlaces(t, it){
   return {visited:[], wish};
 }
 function itinLines(it){ return it.plan.map(d => `Day ${d.day}: ${d.title} (${d.stops.join("; ")})`).join("\n"); }
-function tituSystem(s){
+function echoSystem(s){
   const p = s.prof || {};
   let sys = `Today is ${todayStr()}.
 
 TRAVELLER: ${s.u.name.split(/\s+/)[0]}. Persona: ${p.personaLabel || "unknown"} (style ${p.travelStyle || "?"}, pace ${p.pace || "?"}). Interests: ${(p.interests || []).join(", ") || "none"}. Budget tier: ${p.budgetTier || "?"}. Home city: ${p.homeCity || "?"}.\n`;
-  if(!s.t) return sys + "\nThe traveller has no decided trip yet. Encourage them to swipe a deck and pick a trip, and answer general travel questions briefly.";
+  if(!s.t) return sys + "\nThe traveller has no decided trip yet. Answer any travel question fully; when it fits, mention they can swipe a deck in the app to pick a trip.";
   const t = s.t, it = s.it, b = budgetInfo(t), pp = tripPlaces(t, it);
   sys += `\nACTIVE TRIP: ${it.place}, ${it.region} (${itinKind(it)}${it.ai ? ", AI-generated" : ""}). ${t.mode} trip, ${t.travellers} traveller(s), starts ${t.startDate}, ${t.days} day(s). Itinerary "${it.blurb}"\n${itinLines(it)}\n`;
   sys += `\nBUDGET: total ${fmtAmt(t.budget)}, spent ${fmtAmt(b.spent)}, remaining ${fmtAmt(Math.max(0, b.rem))}${b.over ? ` (OVER by ${fmtAmt(b.spent - t.budget)})` : ""}. Safe to spend per day: ${fmtAmt(b.safe)} over ${b.dl.n} ${b.dl.mode === "left" ? "days left" : "trip days"}. By category: ${b.cats.map(c => c[0] + " " + fmtAmt(c[1])).join(", ") || "nothing spent yet"}.\n`;
@@ -1606,7 +1606,7 @@ const PERSONA_TIPS = {
   foodie:["Eat where the queue is local, and order the dish the stall is named for.","Keep one slot a day empty for a snack you didn't plan."],
   spiritual:["Go to temples and viewpoints at dawn or dusk for quiet.","Dress modestly, carry small change for offerings and keep your phone away inside."]
 };
-function tituRule(q, s){
+function echoRule(q, s){
   const L = q.toLowerCase(), first = s.u.name.split(/\s+/)[0];
   if(!s.t) return `Hi ${first}! You haven't decided on a trip yet. Swipe a deck, pick your favourite, and I can help with the day-by-day, your budget and your stops.`;
   const t = s.t, it = s.it, b = budgetInfo(t), pp = tripPlaces(t, it), style = (s.prof || {}).travelStyle;
@@ -1630,65 +1630,65 @@ function tituRule(q, s){
     const nx = pp.wish.slice(0, 3).map(x => x.name);
     return nx.length ? `Next up in ${it.place}: ${nx.join(", ")}. You've visited ${pp.visited.length} so far.` : `You've ticked off everything on your list in ${it.place}. Add more in the Places tab.`;
   }
-  return `I'm Titu, here to help with ${it.place}. Ask me about your day-by-day plan, your budget, or what to visit next. A quick tip: ${(PERSONA_TIPS[style] || PERSONA_TIPS.relaxed)[0]}`;
+  return `I'm Echo, here to help with ${it.place}. Ask me about your day-by-day plan, your budget, or what to visit next. A quick tip: ${(PERSONA_TIPS[style] || PERSONA_TIPS.relaxed)[0]}`;
 }
-const TITU_CHIPS = ["Plan my day 2", "Am I over budget?", "Hidden gems near my stops"];
+const ECHO_CHIPS = ["Plan my day 2", "Am I over budget?", "What should I pack?", "Hidden gems near my stops", "Do I need a visa for Thailand?", "Best time to visit Ladakh?"];
 function bubbleText(t){ return esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>"); }
-function tituMsgsHtml(){
+function echoMsgsHtml(){
   const u = currentUser(), msgs = getChat(u.id), first = u.name.split(/\s+/)[0];
-  let h = msgs.length ? "" : `<div class="bub bot">Hi ${esc(first)}! I'm Titu, your travel concierge. Ask me about your plan, budget or stops.</div>`;
+  let h = msgs.length ? "" : `<div class="bub bot">Hi ${esc(first)}! I'm Echo, your travel concierge. Ask me anything about travel: your plan and budget, visas, weather, packing, food, getting around, safety, you name it.</div>`;
   h += msgs.map(m => `<div class="bub ${m.role === "user" ? "me" : "bot"}">${bubbleText(m.content)}</div>`).join("");
-  if(tituBusy) h += `<div class="bub bot typing" aria-label="Titu is typing"><i></i><i></i><i></i></div>`;
-  if(tituError) h += `<div class="bub bot err-b">${esc(tituError.msg)}<div class="err-act"><button type="button" onclick="tituSend(null,true)">Retry</button>${tituError.settings ? `<button type="button" onclick="openSettings()">Open settings</button>` : ""}</div></div>`;
+  if(echoBusy) h += `<div class="bub bot typing" aria-label="Echo is typing"><i></i><i></i><i></i></div>`;
+  if(echoError) h += `<div class="bub bot err-b">${esc(echoError.msg)}<div class="err-act"><button type="button" onclick="echoSend(null,true)">Retry</button>${echoError.settings ? `<button type="button" onclick="openSettings()">Open settings</button>` : ""}</div></div>`;
   return h;
 }
-function tituPaint(){
+function echoPaint(){
   const box = document.getElementById("chatMsgs"); if(!box) return;
-  box.innerHTML = tituMsgsHtml();
+  box.innerHTML = echoMsgsHtml();
   const inp = document.getElementById("chatIn");
   window.scrollTo(0, document.body.scrollHeight);
 }
-function tituFriendly(e){
+function echoFriendly(e){
   if(e && e.status === 401) return {msg:"Your session has expired. Log out and back in, then retry."};
   if(e && e.status === 429) return {msg:"I'm a little swamped right now. Give it a moment and retry."};
   if(e && e.status >= 500) return {msg:"I couldn't think of an answer just now. Please retry in a bit."};
   if(e instanceof TypeError) return {msg:"I couldn't reach the network. Check your connection and retry."};
   return {msg:"Sorry, I tripped over that one. Please try again."};
 }
-async function tituSend(text, retry){
-  if(tituBusy) return;
+async function echoSend(text, retry){
+  if(echoBusy) return;
   const u = currentUser(); let msgs = getChat(u.id);
   if(!retry){ text = String(text || "").trim(); if(!text) return; msgs.push({role:"user", content:text, ts:Date.now()}); saveChat(u.id, msgs); }
   else if(!msgs.length || msgs[msgs.length - 1].role !== "user") return;
-  tituError = null; tituBusy = true; tituPaint();
+  echoError = null; echoBusy = true; echoPaint();
   try{
-    const s = tituState(), last = msgs[msgs.length - 1].content; let reply;
+    const s = echoState(), last = msgs[msgs.length - 1].content; let reply;
     if(aiKey()){
-      let ctxMsgs = msgs.slice(-10).map(m => ({role:m.role, content:m.content}));
+      let ctxMsgs = msgs.slice(-20).map(m => ({role:m.role, content:m.content}));
       while(ctxMsgs.length && ctxMsgs[0].role !== "user") ctxMsgs.shift();
       try{
-        reply = await callTitu({mode:"chat", context:tituSystem(s), messages:ctxMsgs});
+        reply = await callEcho({mode:"chat", context:echoSystem(s), messages:ctxMsgs});
         if(!reply) throw new Error("empty");
       }catch(e){
         if(e instanceof TypeError || e.status === 401 || e.status === 429) throw e;   // offline, signed out or busy: show retry
-        reply = tituRule(last, s);                                                     // AI unavailable: answer from the app's own data
+        reply = echoRule(last, s);                                                     // AI unavailable: answer from the app's own data
       }
-    } else { await sleepMs(500 + Math.random() * 500); reply = tituRule(last, s); }
+    } else { await sleepMs(500 + Math.random() * 500); reply = echoRule(last, s); }
     const cur = getChat(u.id); cur.push({role:"assistant", content:reply, ts:Date.now()}); saveChat(u.id, cur);
-  }catch(e){ tituError = tituFriendly(e); }
-  tituBusy = false; tituPaint();
+  }catch(e){ echoError = echoFriendly(e); }
+  echoBusy = false; echoPaint();
 }
-function tituSubmit(e){ e.preventDefault(); const i = document.getElementById("chatIn"); const v = i.value; i.value = ""; tituSend(v); return false; }
-let tituClearAsk = false;
-function tituClear(go){ if(go === undefined){ tituClearAsk = true; keepScroll(render); return; } if(go){ saveChat(currentUser().id, []); tituError = null; toast("Chat cleared"); } tituClearAsk = false; keepScroll(render); }
-function viewTitu(){
-  const s = tituState();
-  return shell("titu", `<div class="chat-head"><div><div class="mega" style="font-size:2.4rem">Titu</div><small>${s.t ? "Chatting about " + esc(s.it.place) : "Your travel concierge"}</small></div>${tituClearAsk ? `<span class="confirm" style="flex:0 1 auto">Clear chat?<button type="button" onclick="tituClear(true)">Yes</button><button type="button" onclick="tituClear(false)">Keep</button></span>` : `<button type="button" class="lnk" onclick="tituClear()">Clear chat</button>`}</div>
-    <div id="chatMsgs" class="chat-msgs">${tituMsgsHtml()}</div>
-    <div class="chat-dock"><div class="ichips chat-chips">${TITU_CHIPS.map(c => `<button type="button" class="ichip" onclick="tituSend('${c}')">${c}</button>`).join("")}</div>
-      <form class="chat-form" onsubmit="return tituSubmit(event)"><input id="chatIn" class="plain-in" type="text" maxlength="500" autocomplete="off" placeholder="Ask Titu anything" aria-label="Message Titu"><button class="btn dark" type="submit">Send</button></form></div>`);
+function echoSubmit(e){ e.preventDefault(); const i = document.getElementById("chatIn"); const v = i.value; i.value = ""; echoSend(v); return false; }
+let echoClearAsk = false;
+function echoClear(go){ if(go === undefined){ echoClearAsk = true; keepScroll(render); return; } if(go){ saveChat(currentUser().id, []); echoError = null; toast("Chat cleared"); } echoClearAsk = false; keepScroll(render); }
+function viewEcho(){
+  const s = echoState();
+  return shell("echo", `<div class="chat-head"><div><div class="mega" style="font-size:2.4rem">Echo</div><small>${s.t ? "Chatting about " + esc(s.it.place) : "Your travel concierge, ask anything"}</small></div>${echoClearAsk ? `<span class="confirm" style="flex:0 1 auto">Clear chat?<button type="button" onclick="echoClear(true)">Yes</button><button type="button" onclick="echoClear(false)">Keep</button></span>` : `<button type="button" class="lnk" onclick="echoClear()">Clear chat</button>`}</div>
+    <div id="chatMsgs" class="chat-msgs">${echoMsgsHtml()}</div>
+    <div class="chat-dock"><div class="ichips chat-chips">${ECHO_CHIPS.map(c => `<button type="button" class="ichip" onclick="echoSend('${c}')">${c}</button>`).join("")}</div>
+      <form class="chat-form" onsubmit="return echoSubmit(event)"><input id="chatIn" class="plain-in" type="text" maxlength="1500" autocomplete="off" placeholder="Ask Echo anything" aria-label="Message Echo"><button class="btn dark" type="submit">Send</button></form></div>`);
 }
-function afterTitu(){ window.scrollTo(0, document.body.scrollHeight); }
+function afterEcho(){ window.scrollTo(0, document.body.scrollHeight); }
 
 /* ---------- Dashboard ---------- */
 const CITY_STATE = {"Jaipur":"Rajasthan","Sikkim":"Sikkim","Gangtok":"Sikkim","Darjeeling":"West Bengal","Kashmir":"Jammu & Kashmir","Srinagar":"Jammu & Kashmir","Chennai":"Tamil Nadu",
@@ -2278,7 +2278,7 @@ function setDirty(a){ try{ localStorage.setItem(K_DIRTY, JSON.stringify([...new 
 function clearLocalUserData(){
   try{ [...SYNC_KEYS, K_OWNER, K_DIRTY].forEach(k => localStorage.removeItem(k)); }catch(_){}
   if(typeof selTripId !== "undefined") selTripId = null;
-  if(typeof tituError !== "undefined") tituError = null;
+  if(typeof echoError !== "undefined") echoError = null;
 }
 function cloudSave(k){
   if(suppressSave || !authUser || !SYNC_KEYS.includes(k)) return;
@@ -2392,7 +2392,7 @@ const ROUTES = {
   "/onboarding":    {view:viewOnboarding,app:true},
   "/app/budget":    {view:viewBudget,    app:true},
   "/app/places":    {view:viewPlaces,    app:true},
-  "/app/titu":      {view:viewTitu,      app:true, after:afterTitu},
+  "/app/echo":      {view:viewEcho,      app:true, after:afterEcho},
   "/app/dashboard": {view:viewDashboard, app:true, after:afterDashboard}
 };
 const DYN = [   // parameterised routes: view(...captures)

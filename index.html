@@ -136,6 +136,9 @@ body.in-app{background:#efe3d2}
 .err{display:block;min-height:0;margin-top:.35rem;color:var(--coral-d);font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
 .err:empty{display:none}
 .form-err{margin:0 0 .9rem}
+.okmsg{margin:0 0 .9rem;padding:.75rem 1rem;border-radius:14px;background:#e6f4ea;color:#1d5b33;font-size:.88rem;font-weight:600}
+.okmsg:empty{display:none}
+.boot{min-height:100dvh;display:grid;place-items:center;color:var(--muted);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:.8rem}
 .field input[aria-invalid="true"]{border-color:var(--coral-d)}
 .who{position:relative}
 .who-btn{display:flex;align-items:center;gap:.55rem}
@@ -576,6 +579,7 @@ function viewSignup(){
       <label class="field"><span>Email</span><input type="email" name="email" placeholder="you@example.com" autocomplete="email"><small class="err" aria-live="polite" data-err="email"></small></label>
       <label class="field"><span>Password</span><input type="password" name="password" placeholder="At least 6 characters" autocomplete="new-password"><small class="err" aria-live="polite" data-err="password"></small></label>
       <small class="err form-err" aria-live="polite" data-err="form"></small>
+      <p class="okmsg" aria-live="polite" data-ok></p>
       <button class="btn dark block" type="submit">Sign up &amp; start swiping</button>
       <p class="alt">Already travelling with us? <a href="#/login">Log in</a></p>
     </form></div>`;
@@ -662,15 +666,12 @@ function placeholder(key, emoji, title, blurb, phase){
 const LS = {users:"tfl_users", session:"tfl_session", profiles:"tfl_profiles", draft:"tfl_onboarding_draft"};
 function lsGet(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
 let lastStoreToast = 0;
-function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ const n = Date.now(); if(n - lastStoreToast > 4000 && typeof toast === "function"){ lastStoreToast = n; toast("Couldn't save. Browser storage may be full or blocked.", "error"); } return false; } }
-function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); if(typeof cloudSave === "function") cloudSave(k); return true; }catch(e){ const n = Date.now(); if(n - lastStoreToast > 4000 && typeof toast === "function"){ lastStoreToast = n; toast("Couldn't save. Browser storage may be full or blocked.", "error"); } return false; } }
+function lsDel(k){ try{ localStorage.removeItem(k); if(typeof cloudSave === "function") cloudSave(k); }catch(e){} }
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-async function sha256(text){
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,"0")).join("");
-}
-function getUsers(){ return cleanUsers(lsGet(LS.users, [])); }
-function currentUser(){ const s = lsGet(LS.session, null); return s ? (getUsers().find(u => u.id === s.userId) || null) : null; }
+/* signed-in user (Supabase Auth); set by boot() / afterAuth() in SECTION 3m */
+let authUser = null;
+function currentUser(){ return authUser; }
 function getProfile(id){ return cleanProfile(lsObj(LS.profiles)[id]); }
 function saveProfile(id, p){ const all = lsObj(LS.profiles); all[id] = p; lsSet(LS.profiles, all); }
 function go(h){ if(location.hash === "#"+h) render(); else location.hash = h; }
@@ -707,27 +708,40 @@ function setErr(form, key, msg){
   const inp = form.elements[key]; if(inp && inp.tagName === "INPUT") inp.setAttribute("aria-invalid", msg ? "true" : "false");
 }
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-function noCrypto(form){
-  if(window.crypto && crypto.subtle) return false;
-  setErr(form, "form", "Secure storage unavailable. Open over https or localhost."); return true;
+function noAuth(form){
+  if(sb) return false;
+  setErr(form, "form", "Can't reach the server. Check your connection and reload."); return true;
 }
 async function doSignup(e){
   e.preventDefault();
   const f = e.target, el = f.elements;
   ["name","email","password","form"].forEach(k => setErr(f, k, ""));
-  const name = el.name.value.trim(), email = el.email.value.trim().toLowerCase(), pw = el.password.value;
+  const okEl = f.querySelector("[data-ok]"); if(okEl) okEl.textContent = "";
+  const name = el.name.value.trim().slice(0, 60), email = el.email.value.trim().toLowerCase(), pw = el.password.value;
   let bad = false;
   if(!name){ setErr(f,"name","Enter your name"); bad = true; }
   if(!EMAIL_RE.test(email)){ setErr(f,"email","Enter a valid email"); bad = true; }
-  else if(getUsers().some(u => u.email === email)){ setErr(f,"email","That email is already registered"); bad = true; }
   if(pw.length < 6){ setErr(f,"password","At least 6 characters"); bad = true; }
-  if(bad || noCrypto(f)) return false;
+  if(bad || noAuth(f)) return false;
   const btn = f.querySelector("button[type=submit]"); btn.disabled = true;
-  const id = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2));
-  const passHash = await sha256(id + ":" + pw);
-  const users = getUsers(); users.push({id, name, email, passHash, createdAt:new Date().toISOString()});
-  if(!lsSet(LS.users, users) || !lsSet(LS.session, {userId:id})){ setErr(f,"form","Could not save. Is storage blocked?"); btn.disabled = false; return false; }
-  go("/onboarding"); toast("Welcome, " + name.split(/\s+/)[0] + "!");
+  try{
+    const {data, error} = await sb.auth.signUp({email, password:pw, options:{data:{name}, emailRedirectTo:location.origin + location.pathname}});
+    if(error){
+      const m = error.message || "";
+      if(/registered|exists/i.test(m)) setErr(f,"email","That email is already registered");
+      else if(/password/i.test(m)) setErr(f,"password", m);
+      else if(/rate|many/i.test(m)) setErr(f,"form","Too many attempts. Wait a minute and try again.");
+      else setErr(f,"form", m || "Couldn't create your account");
+      btn.disabled = false; return false;
+    }
+    if(data.user && Array.isArray(data.user.identities) && !data.user.identities.length){ setErr(f,"email","That email is already registered"); btn.disabled = false; return false; }
+    if(!data.session){   // email confirmation is switched on in Supabase
+      if(okEl) okEl.textContent = "Almost there! We sent a link to " + email + ". Open it to confirm, then log in.";
+      btn.disabled = false; return false;
+    }
+    await afterAuth(data.session.user);
+    go("/onboarding"); toast("Welcome, " + name.split(/\s+/)[0] + "!");
+  }catch(err){ setErr(f,"form","Couldn't reach the server. Try again."); btn.disabled = false; }
   return false;
 }
 async function doLogin(e){
@@ -735,16 +749,27 @@ async function doLogin(e){
   const f = e.target, el = f.elements;
   setErr(f, "form", "");
   const email = el.email.value.trim().toLowerCase(), pw = el.password.value;
-  if(noCrypto(f)) return false;
+  if(!email || !pw){ setErr(f,"form","Enter your email and password"); return false; }
+  if(noAuth(f)) return false;
   const btn = f.querySelector("button[type=submit]"); btn.disabled = true;
-  const user = getUsers().find(u => u.email === email);
-  const hash = await sha256((user ? user.id : "") + ":" + pw);
-  if(!user || hash !== user.passHash){ setErr(f,"form","Wrong email or password"); btn.disabled = false; return false; }
-  lsSet(LS.session, {userId:user.id});
-  go(getProfile(user.id) ? "/app/home" : "/onboarding");
+  try{
+    const {data, error} = await sb.auth.signInWithPassword({email, password:pw});
+    if(error){
+      const m = error.message || "";
+      setErr(f,"form", /confirm/i.test(m) ? "Confirm your email first. Check your inbox." : /rate|many/i.test(m) ? "Too many attempts. Wait a minute and try again." : "Wrong email or password");
+      btn.disabled = false; return false;
+    }
+    await afterAuth(data.user);
+    go(getProfile(data.user.id) ? "/app/home" : "/onboarding");
+  }catch(err){ setErr(f,"form","Couldn't reach the server. Try again."); btn.disabled = false; }
   return false;
 }
-function logout(){ lsDel(LS.session); ob = null; go("/"); toast("Logged out"); }
+async function logout(){
+  await flushUserState();
+  authUser = null; clearLocalUserData(); ob = null; pl = null;
+  try{ if(sb) await sb.auth.signOut(); }catch(_){}
+  go("/"); toast("Logged out");
+}
 
 /* top bar user + avatar menu */
 function topbarUser(){
@@ -1472,47 +1497,29 @@ function tripSummary(t){
 
 <!-- ============================================================
      SECTION 3j — SETTINGS, TITU (chat), AI ITINERARIES, DASHBOARD, EMAIL
-     localStorage keys: tfl_settings {apiKey, model}, tfl_chat {userId: [...]}; Leaflet is loaded from unpkg on the Dashboard only
+     localStorage keys: tfl_chat {userId: [...]}; Titu calls /api/titu (server). Leaflet is loaded from unpkg on the Dashboard only
      ============================================================ -->
 <script>
 /* ---------- settings + Anthropic API ---------- */
-const DEFAULT_MODEL = "claude-sonnet-5-5";
-const K_SETTINGS = "tfl_settings", K_CHAT = "tfl_chat";
-function getSettings(){ const s = lsObj(K_SETTINGS); return {apiKey:String(s.apiKey || ""), model:String(s.model || "").trim() || DEFAULT_MODEL, supabaseUrl:String(s.supabaseUrl || ""), supabaseAnonKey:String(s.supabaseAnonKey || "")}; }
-const aiKey = () => getSettings().apiKey.trim();
+const K_CHAT = "tfl_chat";
+const aiKey = () => !!authUser;   // Titu runs on the server (/api/titu) for every signed-in user
 function openSettings(){
-  const s = getSettings();
-  openSheet(`<div class="mega" style="font-size:2rem">Settings</div>
-    <label class="lbl" for="stKey">Anthropic API key</label><input id="stKey" class="plain-in" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-..." value="${esc(s.apiKey)}">
-    <label class="lbl" for="stModel">Model</label><input id="stModel" class="plain-in" type="text" autocomplete="off" spellcheck="false" value="${esc(s.model)}">
-    <p class="warnbox">Your key is stored in this browser only (localStorage) and sent straight to Anthropic from the page. It is for local demo use only. Never use a key you can't afford to expose.</p>
-    <div class="sub-h" style="margin-top:1.4rem">Group sync (Supabase, optional)</div>
-    <label class="lbl" for="stSbUrl">Project URL</label><input id="stSbUrl" class="plain-in" type="url" autocomplete="off" spellcheck="false" placeholder="https://abcdxyz.supabase.co" value="${esc(s.supabaseUrl)}">
-    <label class="lbl" for="stSbKey">Anon key</label><input id="stSbKey" class="plain-in" type="password" autocomplete="off" spellcheck="false" placeholder="eyJ..." value="${esc(s.supabaseAnonKey)}">
-    <p class="note">Only group trips sync. Run schema.sql in your Supabase SQL editor first. Stored in this browser only. The policies in schema.sql are open for demo use.</p>
-    <small class="err" aria-live="polite" id="stErr"></small>
-    <div class="stack-btns"><button class="btn dark" type="button" onclick="saveSettings()">Save</button><button class="btn ghost" type="button" onclick="closeModal()">Cancel</button></div>`, "Settings");
+  const u = currentUser(); if(!u) return;
+  const pending = dirtyKeys().length;
+  openSheet(`<div class="mega" style="font-size:2rem">Account</div>
+    <ul class="members" style="margin-top:1rem"><li>Name<span>${esc(u.name)}</span></li><li>Email<span>${esc(u.email)}</span></li>
+      <li>Cloud sync<span>${pending ? pending + " change" + (pending === 1 ? "" : "s") + " waiting" : "Up to date"}</span></li></ul>
+    <p class="note">Your persona, trips, budget, places and chats are saved to your account, so they follow you to any device you log in on.</p>
+    <div class="stack-btns">${pending ? `<button class="btn dark" type="button" onclick="flushUserState().then(() => { closeModal(); toast(dirtyKeys().length ? 'Still offline. Will retry.' : 'Synced'); })">Sync now</button>` : ""}<button class="btn ghost" type="button" onclick="closeModal()">Close</button></div>`, "Account");
 }
-function saveSettings(){
-  const apiKey = document.getElementById("stKey").value.trim(), model = document.getElementById("stModel").value.trim() || DEFAULT_MODEL;
-  const supabaseUrl = document.getElementById("stSbUrl").value.trim(), supabaseAnonKey = document.getElementById("stSbKey").value.trim();
-  if(supabaseUrl && !/^https:\/\/[^\s/]+\.[^\s/]+/i.test(supabaseUrl)){ document.getElementById("stErr").textContent = "The Supabase URL must start with https://"; return; }
-  const old = getSettings();
-  lsSet(K_SETTINGS, {apiKey, model, supabaseUrl, supabaseAnonKey}); closeModal(); toast("Settings saved");
-  if(old.supabaseUrl !== supabaseUrl || old.supabaseAnonKey !== supabaseAnonKey){
-    resetCloud();
-    if(sbConfig()) cloudClient().then(c => { if(c){ toast("Supabase connected"); flushQueue(); } else toast("Couldn't connect to Supabase. Group links stay on this device.", "error"); });
-  }
-  if(/^\/(app\/titu|trip\/|join\/)/.test(curPath())) render();
-}
-async function callClaude({system, messages, maxTokens}){
-  const s = getSettings();
-  const r = await fetch("https://api.anthropic.com/v1/messages", {method:"POST",
-    headers:{"content-type":"application/json", "x-api-key":s.apiKey.trim(), "anthropic-version":"2023-06-01", "anthropic-dangerous-direct-browser-access":"true"},
-    body:JSON.stringify({model:s.model, max_tokens:maxTokens || 500, system, messages})});
-  if(!r.ok){ let m = ""; try{ m = (await r.json()).error.message; }catch(_){} const e = new Error(m || ("HTTP " + r.status)); e.status = r.status; throw e; }
-  const j = await r.json();
-  return (j.content || []).filter(b => b.type === "text").map(b => b.text).join("").trim();
+async function callTitu(payload){
+  if(!sb) throw new TypeError("offline");
+  const {data} = await sb.auth.getSession(), token = data && data.session && data.session.access_token;
+  if(!token){ const e = new Error("signed out"); e.status = 401; throw e; }
+  const r = await fetch("/api/titu", {method:"POST", headers:{"content-type":"application/json", "authorization":"Bearer " + token}, body:JSON.stringify(payload)});
+  let j = {}; try{ j = await r.json(); }catch(_){}
+  if(!r.ok){ const e = new Error(j.error || ("HTTP " + r.status)); e.status = r.status; throw e; }
+  return String(j.text || "").trim();
 }
 const sleepMs = ms => new Promise(r => setTimeout(r, ms));
 
@@ -1546,13 +1553,7 @@ function validateAI(raw){
 }
 async function aiItineraries(d, p){
   const perPerson = Math.round(d.budget / Math.max(1, d.travellers));
-  const prompt = `Create 3 trip itineraries for the destination "${d.destination.trim()}" (India-focused app, prices in INR).
-Traveller persona: style ${p.travelStyle}, pace ${p.pace}, interests: ${p.interests.join(", ")}. Budget about ₹${perPerson} per person.
-Each itinerary must be 1 or 2 days long and feel different from the others, tuned to this persona.
-Return ONLY a JSON array of exactly 3 objects, no prose and no code fences. Each object has exactly these keys:
-place (specific place name), region (state or country), tags (2 to 5 lowercase strings; include exactly one of adventurous, relaxed, culture, foodie, spiritual; others from trekking, beaches, heritage, food, nightlife, wildlife, spiritual, shopping, road trips, photography),
-days (1 or 2), costPerPerson (integer, INR), emoji (one emoji), blurb (one sentence), plan (one object per day: {"day": number, "title": string, "stops": 3 to 4 short strings}).`;
-  const text = await callClaude({system:"You are a careful travel planner. You reply with strict, valid JSON only.", messages:[{role:"user", content:prompt}], maxTokens:2500});
+  const text = await callTitu({mode:"itineraries", destination:d.destination.trim(), travelStyle:p.travelStyle, pace:p.pace, interests:p.interests, perPerson});
   const items = validateAI(text); if(!items) throw new Error("bad json"); return items;
 }
 async function aiPlan(){
@@ -1588,7 +1589,7 @@ function tripPlaces(t, it){
 function itinLines(it){ return it.plan.map(d => `Day ${d.day}: ${d.title} (${d.stops.join("; ")})`).join("\n"); }
 function tituSystem(s){
   const p = s.prof || {};
-  let sys = `You are Titu, a friendly travel concierge inside the "Tinder For Travel" app. Keep replies short and practical (about 60 to 120 words), warm, in plain text with no markdown headings. Amounts are in Indian rupees (₹). If you don't know something, say so instead of guessing. Today is ${todayStr()}.
+  let sys = `Today is ${todayStr()}.
 
 TRAVELLER: ${s.u.name.split(/\s+/)[0]}. Persona: ${p.personaLabel || "unknown"} (style ${p.travelStyle || "?"}, pace ${p.pace || "?"}). Interests: ${(p.interests || []).join(", ") || "none"}. Budget tier: ${p.budgetTier || "?"}. Home city: ${p.homeCity || "?"}.\n`;
   if(!s.t) return sys + "\nThe traveller has no decided trip yet. Encourage them to swipe a deck and pick a trip, and answer general travel questions briefly.";
@@ -1623,7 +1624,7 @@ function tituRule(q, s){
   }
   if(/gem|hidden|nearby|near|secret|offbeat/.test(L)){
     const near = pp.wish.slice(0, 2).map(x => x.name).join(" and ");
-    return `Live suggestions need your API key in Settings. Until then, a tip for your style: ${(PERSONA_TIPS[style] || PERSONA_TIPS.relaxed)[1]}${near ? ` Ask a local near ${near} what they'd visit instead.` : ""}`;
+    return `Live suggestions aren't available right now. Until then, a tip for your style: ${(PERSONA_TIPS[style] || PERSONA_TIPS.relaxed)[1]}${near ? ` Ask a local near ${near} what they'd visit instead.` : ""}`;
   }
   if(/next|stop|visit|where|place|what should/.test(L)){
     const nx = pp.wish.slice(0, 3).map(x => x.name);
@@ -1648,9 +1649,9 @@ function tituPaint(){
   window.scrollTo(0, document.body.scrollHeight);
 }
 function tituFriendly(e){
-  if(e && e.status === 401) return {msg:"Hmm, Anthropic rejected that API key. Check it in Settings.", settings:true};
+  if(e && e.status === 401) return {msg:"Your session has expired. Log out and back in, then retry."};
   if(e && e.status === 429) return {msg:"I'm a little swamped right now. Give it a moment and retry."};
-  if(e && e.status >= 500) return {msg:"Something's wrong on the Anthropic side. Please retry in a bit."};
+  if(e && e.status >= 500) return {msg:"I couldn't think of an answer just now. Please retry in a bit."};
   if(e instanceof TypeError) return {msg:"I couldn't reach the network. Check your connection and retry."};
   return {msg:"Sorry, I tripped over that one. Please try again."};
 }
@@ -1665,8 +1666,13 @@ async function tituSend(text, retry){
     if(aiKey()){
       let ctxMsgs = msgs.slice(-10).map(m => ({role:m.role, content:m.content}));
       while(ctxMsgs.length && ctxMsgs[0].role !== "user") ctxMsgs.shift();
-      reply = await callClaude({system:tituSystem(s), messages:ctxMsgs, maxTokens:500});
-      if(!reply) throw new Error("empty");
+      try{
+        reply = await callTitu({mode:"chat", context:tituSystem(s), messages:ctxMsgs});
+        if(!reply) throw new Error("empty");
+      }catch(e){
+        if(e instanceof TypeError || e.status === 401 || e.status === 429) throw e;   // offline, signed out or busy: show retry
+        reply = tituRule(last, s);                                                     // AI unavailable: answer from the app's own data
+      }
     } else { await sleepMs(500 + Math.random() * 500); reply = tituRule(last, s); }
     const cur = getChat(u.id); cur.push({role:"assistant", content:reply, ts:Date.now()}); saveChat(u.id, cur);
   }catch(e){ tituError = tituFriendly(e); }
@@ -1678,7 +1684,6 @@ function tituClear(go){ if(go === undefined){ tituClearAsk = true; keepScroll(re
 function viewTitu(){
   const s = tituState();
   return shell("titu", `<div class="chat-head"><div><div class="mega" style="font-size:2.4rem">Titu</div><small>${s.t ? "Chatting about " + esc(s.it.place) : "Your travel concierge"}</small></div>${tituClearAsk ? `<span class="confirm" style="flex:0 1 auto">Clear chat?<button type="button" onclick="tituClear(true)">Yes</button><button type="button" onclick="tituClear(false)">Keep</button></span>` : `<button type="button" class="lnk" onclick="tituClear()">Clear chat</button>`}</div>
-    ${aiKey() ? "" : `<button type="button" class="key-banner" onclick="openSettings()">Add your API key in Settings for full Titu</button>`}
     <div id="chatMsgs" class="chat-msgs">${tituMsgsHtml()}</div>
     <div class="chat-dock"><div class="ichips chat-chips">${TITU_CHIPS.map(c => `<button type="button" class="ichip" onclick="tituSend('${c}')">${c}</button>`).join("")}</div>
       <form class="chat-form" onsubmit="return tituSubmit(event)"><input id="chatIn" class="plain-in" type="text" maxlength="500" autocomplete="off" placeholder="Ask Titu anything" aria-label="Message Titu"><button class="btn dark" type="submit">Send</button></form></div>`);
@@ -1814,7 +1819,6 @@ function lsObj(k){ const v = lsGet(k, {}); return v && typeof v === "object" && 
 const isObj = v => v && typeof v === "object" && !Array.isArray(v);
 const isStr = v => typeof v === "string";
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-function cleanUsers(a){ return (Array.isArray(a) ? a : []).filter(u => isObj(u) && isStr(u.id) && isStr(u.email) && isStr(u.passHash)).map(u => ({...u, name:isStr(u.name) && u.name.trim() ? u.name : "Traveller"})); }
 function cleanProfile(p){
   if(!isObj(p) || !STYLE_KEYS.includes(p.travelStyle) || !["slow","balanced","packed"].includes(p.pace) || !["budget","mid","luxury"].includes(p.budgetTier)) return null;
   const interests = (Array.isArray(p.interests) ? p.interests : []).filter(isStr); if(!interests.length) return null;
@@ -1883,6 +1887,8 @@ function errorScreen(){
 function resetData(btn){
   if(!btn.dataset.sure){ btn.dataset.sure = "1"; btn.textContent = "Tap again to erase everything"; return; }
   try{ Object.keys(localStorage).filter(k => k.startsWith("tfl_")).forEach(k => localStorage.removeItem(k)); }catch(_){}
+  const u = currentUser();
+  if(u && sb) sb.from("user_state").delete().eq("user_id", u.id).then(({error}) => { if(error) toast("Couldn't erase your cloud copy. Try again later.", "error"); else localStorage.setItem(K_OWNER, u.id); });
   ob = null; pl = null; go("/"); toast("App data reset");
 }
 
@@ -1941,10 +1947,8 @@ function cleanItin(i){
 const K_CQ = "tfl_cloud_queue", K_CM = "tfl_cloud_meta";   // unsent ops queue, and per-code publish metadata
 const SB_LIB = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js";
 let sbClient = null, sbSig = "", sbLib = null, cloudState = "unknown", cloudFailAt = 0, lastCloudToast = 0;
-function sbConfig(){
-  const s = getSettings(), url = s.supabaseUrl.trim().replace(/\/+$/, ""), key = s.supabaseAnonKey.trim();
-  return /^https:\/\/[^\s/]+\.[^\s/]+/i.test(url) && key ? {url, key} : null;
-}
+let SB_CFG = null;   // {url, key} from /api/config, set in boot()
+function sbConfig(){ return SB_CFG; }
 function loadSbLib(){
   if(window.supabase && window.supabase.createClient) return Promise.resolve();
   if(sbLib) return sbLib;
@@ -1962,8 +1966,8 @@ async function cloudClient(){
   if(sbClient && sbSig === sig && cloudState === "ok") return sbClient;
   if(cloudState === "down" && sbSig === sig && Date.now() - cloudFailAt < 4000) return null;
   try{
-    await loadSbLib();
-    if(!sbClient || sbSig !== sig){ sbClient = window.supabase.createClient(cfg.url, cfg.key, {auth:{persistSession:false, autoRefreshToken:false, detectSessionInUrl:false}}); sbSig = sig; }
+    if(!sb) throw new Error("no client");
+    sbClient = sb; sbSig = sig;   // same client as Auth, so the leader's requests carry their session
     const {error} = await sbClient.from("groups").select("code").limit(1); if(error) throw error;
     cloudState = "ok"; paintBanner(); return sbClient;
   }catch(e){ cloudState = "down"; sbSig = sig; cloudFailAt = Date.now(); paintBanner(); return null; }
@@ -1975,7 +1979,7 @@ function cloudSoftFail(msg){
   const n = Date.now(); if(n - lastCloudToast > 10000){ lastCloudToast = n; toast(msg || "Couldn't reach the cloud. Your changes are saved here and will sync when you're back online.", "error"); }
 }
 function cloudBannerHtml(){
-  return !sbConfig() || cloudState === "down" ? `<button type="button" class="key-banner" onclick="openSettings()">Group links work on this device only — add Supabase in Settings</button>` : "";
+  return !sbConfig() || cloudState === "down" ? `<button type="button" class="key-banner" onclick="cloudState='unknown';flushQueue();paintBanner()">Can't reach the cloud right now. Changes are saved here. Tap to retry.</button>` : "";
 }
 function paintBanner(){ const b = document.getElementById("cloudBanner"); if(b) b.innerHTML = cloudBannerHtml(); }
 
@@ -2219,7 +2223,7 @@ function viewJoin(raw){
       `<a class="btn ghost" href="#/" style="text-align:center">Home</a><button class="btn dark" type="button" onclick="joinRetry('${code}')">Try again</button>`);
     if(cache.state !== "found") return joinShell(code, `<h1 class="mega">That code doesn't work</h1><p class="ob-hint">We couldn't find a trip for “${esc(code)}”. Check it with your trip leader.</p>`, `<a class="btn dark" href="#/" style="text-align:center">Back to home</a>`);
     leaderName = cache.group.leader_name;
-  } else return joinShell(code, `<h1 class="mega">That code doesn't work</h1><p class="ob-hint">We couldn't find a trip for “${esc(code)}”. Check it with your trip leader. Without Supabase, links only work in the browser where the trip was made.</p>`, `<a class="btn dark" href="#/" style="text-align:center">Back to home</a>`);
+  } else return joinShell(code, `<h1 class="mega">Can't reach the group</h1><p class="ob-hint">We couldn't connect to the server. Check your connection and reload the page.</p>`, `<a class="btn dark" href="#/" style="text-align:center">Back to home</a>`);
   return `<form class="phone ob" onsubmit="return doJoin(event,'${code}')" novalidate>
     <div class="ob-top"><a class="logo" href="#/"><i>✈️</i>Tinder For Travel</a><small>${esc(code)}</small></div><div class="bar"><i style="width:30%"></i></div>
     <div class="ob-body"><h1 class="mega">Join ${esc(leaderName ? leaderName : "the")}'s trip</h1><p class="ob-hint">No account needed. Pick a name your friends will recognise.</p>
@@ -2250,6 +2254,128 @@ function doJoin(e, rawCode){
     go(`/trip/${tid}/swipe`); toast("You're in. Happy swiping!"); return false;
   }
   render(); return false;
+}
+</script>
+
+<!-- ============================================================
+     SECTION 3m — ACCOUNTS + CLOUD SAVE (Supabase Auth, table user_state)
+     Each synced localStorage key is mirrored to one row per user. localStorage is the
+     working copy; tfl_owner says whose data it holds, tfl_dirty lists keys not yet saved.
+     ============================================================ -->
+<script>
+let sb = null;   // Supabase client (Auth + data); created in boot()
+const SYNC_KEYS = ["tfl_profiles","tfl_onboarding_draft","tfl_trips","tfl_groups","tfl_plan_draft","tfl_joined","tfl_expenses","tfl_places","tfl_places_seeded","tfl_chat","tfl_cloud_meta"];
+const K_OWNER = "tfl_owner", K_DIRTY = "tfl_dirty";
+const dirtyGen = {};
+let saveTimer = null, suppressSave = false, flushingState = null, lastSaveToast = 0;
+
+function toAuthUser(u){
+  const meta = u.user_metadata || {}, email = u.email || "";
+  return {id:u.id, email, name:(isStr(meta.name) && meta.name.trim()) ? meta.name.trim() : (email.split("@")[0] || "Traveller")};
+}
+function dirtyKeys(){ try{ const a = JSON.parse(localStorage.getItem(K_DIRTY) || "[]"); return Array.isArray(a) ? a.filter(k => SYNC_KEYS.includes(k)) : []; }catch(_){ return []; } }
+function setDirty(a){ try{ localStorage.setItem(K_DIRTY, JSON.stringify([...new Set(a)])); }catch(_){} }
+function clearLocalUserData(){
+  try{ [...SYNC_KEYS, K_OWNER, K_DIRTY].forEach(k => localStorage.removeItem(k)); }catch(_){}
+  if(typeof selTripId !== "undefined") selTripId = null;
+  if(typeof tituError !== "undefined") tituError = null;
+}
+function cloudSave(k){
+  if(suppressSave || !authUser || !SYNC_KEYS.includes(k)) return;
+  dirtyGen[k] = (dirtyGen[k] || 0) + 1;
+  setDirty(dirtyKeys().concat(k));
+  clearTimeout(saveTimer); saveTimer = setTimeout(flushUserState, 600);
+}
+async function flushUserState(){
+  clearTimeout(saveTimer);
+  if(flushingState) await flushingState.catch(() => {});
+  const u = authUser, keys = dirtyKeys(); if(!u || !sb || !keys.length) return;
+  const gen = {}; keys.forEach(k => gen[k] = dirtyGen[k] || 0);
+  const rows = [], gone = [];
+  for(const k of keys){
+    const raw = localStorage.getItem(k); let v = null;
+    if(raw != null){ try{ v = JSON.parse(raw); }catch(_){ v = null; } }
+    if(v == null) gone.push(k); else rows.push({user_id:u.id, key:k, value:v, updated_at:new Date().toISOString()});
+  }
+  flushingState = (async () => {
+    if(rows.length){ const {error} = await sb.from("user_state").upsert(rows, {onConflict:"user_id,key"}); if(error) throw error; }
+    if(gone.length){ const {error} = await sb.from("user_state").delete().eq("user_id", u.id).in("key", gone); if(error) throw error; }
+  })();
+  try{
+    await flushingState;
+    if(authUser && authUser.id === u.id) setDirty(dirtyKeys().filter(k => (dirtyGen[k] || 0) !== gen[k]));   // keep keys changed again mid-save
+  }catch(e){
+    const n = Date.now(); if(n - lastSaveToast > 30000){ lastSaveToast = n; toast("Couldn't save to the cloud. Your changes are kept here and will retry.", "error"); }
+  }finally{ flushingState = null; }
+}
+function mergeLocal(k, local, remote){   // guest data on this device + the account's cloud data
+  if(Array.isArray(local) && Array.isArray(remote)){
+    const ids = new Set(remote.map(x => x && x.id));
+    return remote.concat(local.filter(x => x && x.id && !ids.has(x.id)));
+  }
+  if(isObj(local) && isObj(remote)) return {...local, ...remote};
+  return remote;
+}
+async function pullUserState(uid){
+  const {data, error} = await sb.from("user_state").select("key,value").eq("user_id", uid);
+  if(error) throw error;
+  const remote = new Map((data || []).map(r => [r.key, r.value]));
+  const owner = localStorage.getItem(K_OWNER);
+  const dirty = new Set(owner === uid ? dirtyKeys() : []);
+  if(owner && owner !== uid) clearLocalUserData();                 // another account's data: never mix
+  suppressSave = true;
+  try{
+    for(const k of SYNC_KEYS){
+      if(dirty.has(k)) continue;                                   // unsaved change made on this device wins
+      const raw = localStorage.getItem(k); let local = null; try{ local = raw == null ? null : JSON.parse(raw); }catch(_){}
+      if(!owner && local != null){                                 // guest data (e.g. a group joined before signing up)
+        const merged = remote.has(k) ? mergeLocal(k, local, remote.get(k)) : local;
+        localStorage.setItem(k, JSON.stringify(merged)); dirty.add(k);
+      } else if(remote.has(k)) localStorage.setItem(k, JSON.stringify(remote.get(k)));
+      else localStorage.removeItem(k);
+    }
+  }finally{ suppressSave = false; }
+  localStorage.setItem(K_OWNER, uid); setDirty([...dirty]);
+}
+async function afterAuth(user){
+  authUser = toAuthUser(user);
+  try{ await pullUserState(user.id); }
+  catch(e){
+    if(localStorage.getItem(K_OWNER) !== user.id){                 // nothing of theirs here and can't load: don't start empty
+      authUser = null; try{ await sb.auth.signOut(); }catch(_){}
+      throw e;
+    }
+    toast("Couldn't load your latest data. Showing what's saved on this device.", "error");
+  }
+  try{ pruneOrphans(); }catch(_){}
+  flushUserState();
+}
+document.addEventListener("visibilitychange", () => { if(document.visibilityState === "hidden") flushUserState(); });
+window.addEventListener("online", () => flushUserState());
+setInterval(() => { if(authUser && dirtyKeys().length) flushUserState(); }, 30000);
+
+let booted = false;
+async function boot(){
+  document.getElementById("root").innerHTML = `<div class="boot">Loading…</div>`;
+  try{ ["tfl_users","tfl_session","tfl_settings"].forEach(k => localStorage.removeItem(k)); }catch(_){}   // old browser-only accounts and keys
+  try{
+    const r = await fetch("/api/config", {cache:"no-store"}), c = await r.json();
+    if(c.supabaseUrl && c.supabaseAnonKey) SB_CFG = {url:String(c.supabaseUrl).replace(/\/+$/, ""), key:String(c.supabaseAnonKey)};
+    if(SB_CFG){
+      await loadSbLib();
+      sb = window.supabase.createClient(SB_CFG.url, SB_CFG.key, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, storageKey:"byop_auth"}});
+      const {data} = await sb.auth.getSession();
+      if(data && data.session){ try{ await afterAuth(data.session.user); }catch(e){ console.error(e); } }
+      sb.auth.onAuthStateChange((ev, session) => {
+        if(ev === "SIGNED_OUT" && authUser){ authUser = null; clearLocalUserData(); booted && render(); }
+        else if(ev === "USER_UPDATED" && session && authUser && session.user.id === authUser.id) authUser = toAuthUser(session.user);
+      });
+    }
+  }catch(e){ console.error(e); }
+  if(/access_token=|error_description=|type=signup/.test(location.hash)) history.replaceState(null, "", location.pathname + (authUser ? "#/app/home" : "#/login"));
+  booted = true;
+  try{ pruneOrphans(); }catch(e){ console.error(e); }
+  render();
 }
 </script>
 
@@ -2286,6 +2412,7 @@ function resolve(path){
 function curPath(){ return (location.hash.replace(/^#/,"") || "/").replace(/\/+$/,"") || "/"; }
 let lastPath = null;
 function render(){
+  if(!booted) return;
   const path = curPath(), hit = resolve(path), rootEl = document.getElementById("root");
   if(!hit){ location.replace("#/"); return; }
   let to = null; try{ to = guard(path); }catch(e){ console.error(e); }
@@ -2309,8 +2436,7 @@ function render(){
 }
 window.addEventListener("hashchange", render);
 window.addEventListener("storage", () => { if(/\/(results|share)$/.test(curPath())) render(); });  // same-browser group updates
-try{ pruneOrphans(); }catch(e){ console.error(e); }
-render();
+boot();
 </script>
 </body>
 </html>

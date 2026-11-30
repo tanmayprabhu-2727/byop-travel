@@ -3,8 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#fbf4ea">
-<title>Tinder For Travel</title>
+<meta name="theme-color" content="#ffffff">
+<title>TOURLY · Swipe right on India</title>
+<meta name="description" content="TOURLY: swipe through hand-picked Indian itineraries, match with your crew, and go.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff2f7a'/%3E%3Cstop offset='1' stop-color='%23ff8a3d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M12 1.5c-4.6 0-8.2 3.6-8.2 8.1 0 6.1 7.2 12.4 7.5 12.7.4.3.9.3 1.3 0 .3-.3 7.5-6.6 7.5-12.7 0-4.5-3.6-8.1-8.1-8.1zm0 11.7a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <!-- ============================================================
      SECTION 1 — STYLES
@@ -410,10 +414,446 @@ button:disabled,.plain-in:disabled{opacity:.35;cursor:not-allowed}
 @keyframes tin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
 
+/* ============================================================
+   1z — TOURLY design system (overrides everything above)
+   bright, Tinder-app inspired: white surfaces, sunset gradient,
+   full-bleed photo cards, round action buttons
+   ============================================================ */
+:root{
+  --bg:#ffffff; --card:#ffffff; --surface:#f6f7f9; --surface-2:#eef0f3;
+  --ink:#16181d; --ink-2:#424852; --muted:#7b818c; --line:#e8eaee;
+  --coral:#ff3f6c; --coral-d:#e5245a; --sun:#ff8a3d;
+  --grad:linear-gradient(125deg,#ff2f7a 0%,#ff4f63 48%,#ff8a3d 100%);
+  --grad-soft:linear-gradient(125deg,#fff0f4 0%,#fff4ec 100%);
+  --like:#16d39a; --nope:#ff3d6a; --info:#2f9bff;
+  --radius:18px; --shadow:0 10px 30px -14px rgba(18,22,33,.28);
+  --shadow-lg:0 30px 70px -28px rgba(18,22,33,.45);
+  --serif:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --sans:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --display:"Anton","Bebas Neue","Impact","Arial Narrow",sans-serif;
+}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);letter-spacing:-.005em}
+h1,h2,h3{font-family:var(--sans);font-weight:800;letter-spacing:-.03em}
+::selection{background:#ffd6e1}
+
+/* brand */
+.logo{font-family:var(--sans);font-weight:800;font-size:1.25rem;letter-spacing:.14em;gap:.5rem;color:var(--ink)}
+.logo .mark{width:26px;height:26px;flex:0 0 26px;background:var(--grad);-webkit-mask:var(--pin) center/contain no-repeat;mask:var(--pin) center/contain no-repeat}
+.logo .wm{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo.white{color:#fff}.logo.white .mark{background:#fff}.logo.white .wm{background:none;color:#fff}
+:root{--pin:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5c-4.6 0-8.2 3.6-8.2 8.1 0 6.1 7.2 12.4 7.5 12.7.4.3.9.3 1.3 0 .3-.3 7.5-6.6 7.5-12.7 0-4.5-3.6-8.1-8.1-8.1zm0 11.7a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z'/%3E%3C/svg%3E")}
+
+/* buttons */
+.btn{border-radius:999px;font-weight:800;letter-spacing:.01em;background:var(--grad);color:#fff;box-shadow:0 10px 24px -12px rgba(255,63,108,.9);padding:1rem 1.6rem;text-transform:none!important;letter-spacing:0!important}
+.btn:hover{background:var(--grad);filter:brightness(1.06) saturate(1.05);transform:translateY(-1px)}
+.btn.dark{background:var(--grad);color:#fff;box-shadow:0 10px 24px -12px rgba(255,63,108,.9)}
+.btn.dark:hover{background:var(--grad)}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+.btn.ghost:hover{background:var(--surface);color:var(--ink);border-color:#d7dae0}
+.btn.light{background:#fff;color:var(--coral-d);box-shadow:0 10px 24px -14px rgba(0,0,0,.5)}
+.btn.light:hover{background:#fff}
+.btn.block{width:100%}
+:focus-visible{outline:3px solid #ff8aa6;outline-offset:2px}
+
+/* type */
+.mega{font-family:var(--sans);font-weight:800;text-transform:none;letter-spacing:-.035em;line-height:1.04;font-size:clamp(1.9rem,8vw,2.5rem)}
+.ob-hint{color:var(--muted);font-size:1rem}
+.lbl,.sub-h,.day-h{font-size:.72rem;font-weight:700;letter-spacing:.08em;color:var(--muted);border-color:var(--line)!important}
+.tag{background:var(--surface);color:var(--ink-2);font-weight:700;font-size:.72rem;padding:.3rem .65rem;text-transform:none!important;letter-spacing:0!important}
+.tag.ai{background:var(--grad);color:#fff}
+
+/* ---------- landing (Tinder.com style) ---------- */
+.lp{position:relative;min-height:100dvh;overflow:hidden;color:#fff;background:#0d0d10;display:flex;flex-direction:column}
+.lp-bg{position:absolute;inset:-12%;display:grid;grid-template-columns:repeat(6,1fr);gap:14px;transform:rotate(-8deg) scale(1.08);opacity:.95}
+.lp-bg div{aspect-ratio:3/4;border-radius:14px;background:#222 center/cover;animation:lpdrift 40s linear infinite alternate}
+.lp-bg div:nth-child(even){animation-direction:alternate-reverse;transform:translateY(-14%)}
+@keyframes lpdrift{from{translate:0 0}to{translate:0 -10%}}
+.lp::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.72) 0%,rgba(0,0,0,.35) 45%,rgba(0,0,0,.8) 100%);z-index:0}
+.lp-nav{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:1.1rem clamp(1rem,4vw,2.4rem)}
+.lp-nav nav{display:flex;gap:.6rem;align-items:center}
+.pill-w{display:inline-flex;align-items:center;min-height:44px;padding:.55rem 1.4rem;border-radius:999px;background:#fff;color:var(--ink);font-weight:800;font-size:.95rem}
+.pill-w:hover{background:#f1f1f1}
+.pill-o{display:inline-flex;align-items:center;min-height:44px;padding:.55rem 1.2rem;border-radius:999px;color:#fff;font-weight:700;font-size:.95rem}
+.pill-o:hover{background:rgba(255,255,255,.12)}
+.lp-hero{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem 1.25rem 4.5rem}
+.lp-hero .eyebrow{font-size:.78rem;font-weight:800;letter-spacing:.32em;text-transform:uppercase;opacity:.85;margin-bottom:1rem}
+.lp-hero h1{font-size:clamp(3rem,11vw,7.4rem);line-height:.92;letter-spacing:-.045em;font-weight:800;max-width:11ch;text-wrap:balance}
+.lp-hero h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lp-hero p{font-size:clamp(1rem,2.4vw,1.2rem);opacity:.88;max-width:34ch;margin:1.2rem auto 2rem}
+.lp-hero .btn{font-size:1.1rem;padding:1.1rem 2.6rem}
+.lp-meta{position:relative;z-index:2;display:flex;justify-content:center;gap:clamp(1rem,5vw,3rem);padding:0 1rem 2rem;font-size:.82rem;opacity:.8;flex-wrap:wrap}
+.lp-meta b{display:block;font-size:1.25rem;opacity:1}
+.how{background:#fff;border:0;padding:4rem 1.25rem}
+.how h2{font-size:clamp(1.8rem,4vw,2.6rem);text-align:center;margin-bottom:2rem}
+.step{background:var(--surface);border:0;border-radius:24px;padding:1.6rem}
+.step b{background:var(--grad);color:#fff;font-family:var(--sans);border-radius:14px}
+.step h3{font-size:1.2rem}
+.foot{color:var(--muted);border-top:1px solid var(--line);max-width:none;padding:1.6rem clamp(1rem,4vw,2.4rem)}
+.foot a{color:var(--ink-2);font-weight:700}
+
+/* ---------- auth: Tinder-style modal over the photo wall ---------- */
+.auth-lp{align-items:center;justify-content:center;padding:1.2rem}
+.auth-card{position:relative;z-index:3;width:100%;max-width:420px;background:#fff;color:var(--ink);border-radius:26px;padding:2.2rem 1.7rem 1.8rem;box-shadow:var(--shadow-lg);animation:cardin .35s cubic-bezier(.2,.9,.3,1)}
+@keyframes cardin{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+.auth-card .x{position:absolute;right:.9rem;top:.9rem;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--muted);font-size:1.3rem}
+.auth-card .x:hover{background:var(--surface);color:var(--ink)}
+.auth-card .mark-lg{width:44px;height:44px;margin:0 auto .8rem;background:var(--grad);-webkit-mask:var(--pin) center/contain no-repeat;mask:var(--pin) center/contain no-repeat}
+.auth-card h1{font-size:1.85rem;text-align:center;margin-bottom:.3rem}
+.auth-card .lede{text-align:center;color:var(--muted);margin-bottom:1.5rem;font-size:.95rem}
+.auth-card .field span{font-size:.78rem;color:var(--ink-2);font-weight:700}
+.field input{border-radius:14px;border:1.5px solid var(--line);background:var(--surface);padding:.95rem 1rem}
+.field input:focus{border-color:var(--coral);background:#fff;box-shadow:0 0 0 4px rgba(255,63,108,.14)}
+.auth-card .alt{text-align:center;margin-top:1.1rem;color:var(--muted);font-size:.92rem}
+.auth-card .alt a{color:var(--coral-d);font-weight:800}
+.auth-card .legal{font-size:.72rem;color:var(--muted);text-align:center;margin-top:1rem}
+.err{color:var(--coral-d);text-transform:none;letter-spacing:0;font-weight:700;font-size:.78rem}
+
+/* ---------- app shell ---------- */
+body.in-app{background:#f3f4f6}
+.phone{background:#fff}
+@media(min-width:480px){.phone{box-shadow:0 0 0 1px var(--line),0 40px 90px -40px rgba(18,22,33,.35)}}
+.topbar{background:rgba(255,255,255,.9);border-bottom:1px solid var(--line);padding:.7rem 1rem;backdrop-filter:saturate(1.6) blur(14px)}
+.avatar{background:var(--grad);box-shadow:0 0 0 2px #fff,0 0 0 3.5px #ffc2d2}
+.who-t b{font-weight:800}
+.who-t small{color:var(--coral-d);font-weight:700;letter-spacing:.06em}
+.menu{border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow-lg);padding:.45rem}
+.menu a,.menu button{text-transform:none;letter-spacing:0;font-weight:700;font-size:.92rem}
+.menu a:hover,.menu button:hover{background:var(--surface)}
+.screen{padding:1.1rem 1rem 1.6rem}
+.tabbar{background:rgba(255,255,255,.94);backdrop-filter:saturate(1.6) blur(14px);border-top:1px solid var(--line);padding:.3rem .4rem calc(.3rem + env(safe-area-inset-bottom))}
+.tab{font-size:.66rem;font-weight:700;color:#a3a8b1;gap:.2rem}
+.tab .ic{filter:none;opacity:1;font-size:0;display:grid;place-items:center;height:26px}
+.tab .ic svg{width:25px;height:25px}
+.tab.active{background:none;color:var(--coral)}
+.tab.active .ic svg{filter:drop-shadow(0 4px 8px rgba(255,63,108,.35))}
+@media (hover:hover){.tab:hover{color:var(--coral-d)}}
+
+/* desktop: Tinder-web layout with a left rail */
+@media(min-width:1000px){
+  body.in-app{background:#fff}
+  .phone.app{max-width:none;display:grid;grid-template-columns:340px 1fr;grid-template-rows:auto 1fr;grid-template-areas:"top main" "nav main";box-shadow:none;min-height:100dvh}
+  .phone.app .topbar{grid-area:top;position:sticky;top:0;background:var(--grad);border:0;padding:1rem 1.2rem;flex-direction:row-reverse;justify-content:flex-end;gap:.8rem;backdrop-filter:none}
+  .phone.app .topbar .logo{display:none}
+  .phone.app .topbar .who-btn{flex-direction:row-reverse}
+  .phone.app .topbar .who-t{align-items:flex-start;max-width:200px}
+  .phone.app .topbar .who-t b{color:#fff;font-size:1rem}
+  .phone.app .topbar .who-t small{color:rgba(255,255,255,.85);max-width:200px}
+  .phone.app .topbar .avatar{width:44px;height:44px;background:#fff;color:var(--coral-d);box-shadow:none}
+  .phone.app .topbar .menu{left:0;right:auto}
+  .phone.app .tabbar{grid-area:nav;position:sticky;top:76px;align-self:start;display:flex;flex-direction:column;gap:.25rem;background:#fff;border:0;border-right:1px solid var(--line);padding:1.2rem .9rem;min-height:calc(100dvh - 76px)}
+  .phone.app .tabbar::before{content:"";display:block;height:30px;margin:0 .6rem 1.2rem;background:var(--grad);-webkit-mask:var(--wm) left center/auto 100% no-repeat;mask:var(--wm) left center/auto 100% no-repeat}
+  .phone.app .tab{flex-direction:row;justify-content:flex-start;gap:.9rem;font-size:.98rem;padding:.85rem 1rem;border-radius:14px;color:var(--ink-2)}
+  .phone.app .tab.active{background:var(--grad-soft);color:var(--coral-d)}
+  .phone.app .screen{grid-area:main;padding:2.2rem clamp(1.5rem,4vw,3.5rem) 3rem;max-width:880px;width:100%;margin:0 auto}
+  .phone.app .fab-wrap{bottom:2rem}
+  .phone.app .chat-dock{bottom:0}
+}
+:root{--wm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 24'%3E%3Cpath d='M9 1.5c-4 0-7 3-7 7 0 5.3 6.2 10.8 6.5 11 .3.3.8.3 1.1 0 .3-.2 6.4-5.7 6.4-11 0-4-3-7-7-7zm0 10.1a3.1 3.1 0 1 1 0-6.2 3.1 3.1 0 0 1 0 6.2z'/%3E%3Ctext x='22' y='18.5' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-size='17' letter-spacing='2.2'%3ETOURLY%3C/text%3E%3C/svg%3E")}
+
+/* ---------- Discover ---------- */
+.plan-hero{border-radius:26px;padding:1.1rem 1.3rem 1.4rem;min-height:340px;gap:.2rem;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(180deg,rgba(0,0,0,0) 15%,rgba(0,0,0,.72) 100%),var(--hero-img,none) center/cover,var(--grad);box-shadow:var(--shadow)}
+.plan-hero::after{content:none}
+.plan-hero .kick{align-self:flex-start;margin-bottom:auto;font-size:.7rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;background:var(--grad);padding:.35rem .7rem;border-radius:999px}
+.plan-hero h1{font-size:2rem;max-width:13ch;margin-top:1.4rem}
+.chip{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);font-weight:700}
+.sec-h{font-size:1.45rem;margin-top:2rem}
+.row-h h3{font-weight:800;font-size:1.1rem;letter-spacing:-.02em}
+.row-h span{color:var(--coral-d);font-weight:700}
+.card{flex:0 0 58%;border:0;border-radius:20px;background:#222;position:relative;aspect-ratio:3/4;box-shadow:0 14px 30px -18px rgba(18,22,33,.6);color:#fff}
+@media(min-width:600px){.card{flex-basis:220px}}
+.card .hero-img{position:absolute;inset:0;height:auto;font-size:3.4rem}
+.card .hero-img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.82) 100%)}
+.card .days{background:rgba(255,255,255,.95);font-weight:800;z-index:2}
+.card .body{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:.9rem .95rem 1rem}
+.card h4{font-family:var(--sans);font-size:1.3rem;font-weight:800;letter-spacing:-.02em}
+.card .cost{color:rgba(255,255,255,.86);margin:.1rem 0 .5rem;font-size:.82rem}
+.card .cost b{color:#fff}
+.card .tag{background:rgba(255,255,255,.18);color:#fff;backdrop-filter:blur(6px)}
+@media (hover:hover){.card:hover{transform:translateY(-3px);box-shadow:0 22px 40px -20px rgba(18,22,33,.7)}}
+
+/* ---------- itinerary detail ---------- */
+.ihero{position:relative}
+.ihero .photo{height:min(52vh,420px)}
+.ihero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,.75) 100%);pointer-events:none}
+.ihero-t{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:1.2rem 1.15rem 1.3rem;color:#fff}
+.ihero-t .reg{font-size:.72rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;opacity:.9;margin-bottom:.3rem}
+.ihero-t h1{font-size:clamp(2.3rem,10vw,3.2rem);line-height:1;letter-spacing:-.04em}
+.ib{padding:1.2rem 1.15rem 1.6rem}
+.ib .tag{font-size:.75rem}
+.stats{border:0;gap:.6rem;margin:1rem 0 1.2rem}
+.stats div,.stats div+div{background:var(--surface);border:0;border-radius:16px;padding:.85rem 1rem}
+.stats span{font-weight:700;letter-spacing:.06em;font-size:.68rem}
+.stats b{font-weight:800}
+.blurb{font-family:var(--sans);font-size:1.08rem;color:var(--ink-2);line-height:1.55}
+.sub-h{border-bottom:0;padding-bottom:0;margin-bottom:.2rem}
+.plan>li{border-bottom:1px solid var(--line);padding:1rem 0 1rem 2.6rem;position:relative}
+.plan .dn{position:absolute;left:0;top:1.05rem;width:1.9rem;height:1.9rem;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font-size:0;letter-spacing:0}
+.plan .dn::after{content:attr(data-n);font-size:.8rem;font-weight:800}
+.plan b{text-transform:none;font-weight:800;letter-spacing:-.01em}
+.plan ul{color:var(--muted)}
+
+/* ---------- plan header, onboarding, generic flows ---------- */
+.plan-top{background:rgba(255,255,255,.92);border-bottom:1px solid var(--line)}
+.plan-top b{font-family:var(--sans);font-weight:800}
+.back-btn{background:var(--surface);border:0}
+.bar{height:4px;background:var(--surface-2);border-radius:4px}
+.bar i{background:var(--grad);border-radius:4px}
+.ob-top small{color:var(--muted);font-weight:700;letter-spacing:.08em}
+.ob-body{padding:1.8rem 1.15rem 1rem}
+.ob-foot{border-top:1px solid var(--line);background:rgba(255,255,255,.96);backdrop-filter:blur(10px)}
+.ob-foot .btn{text-transform:none;letter-spacing:0;font-size:1rem}
+.ob-foot .btn.ghost{flex:0 0 34%}
+.opt-card{height:118px;border-radius:20px;outline:3px solid transparent;box-shadow:0 12px 24px -18px rgba(0,0,0,.7)}
+.opt-card b{font-weight:800;text-transform:none;font-size:1.2rem;letter-spacing:-.01em}
+.opt-card .em{display:none}
+.opt-card[aria-pressed="true"]{outline-color:var(--coral)}
+.opt-card[aria-pressed="true"]::after{background:var(--grad);left:auto;right:.8rem;top:.8rem;width:30px;height:30px}
+.opt-row{border:1.5px solid var(--line);border-radius:18px;background:#fff;padding:1.05rem 1.15rem}
+.opt-row b{text-transform:none;font-weight:800;letter-spacing:-.01em;font-size:1.05rem}
+.opt-row[aria-pressed="true"]{background:var(--grad-soft);color:var(--ink);border-color:var(--coral);box-shadow:0 0 0 3px rgba(255,63,108,.12)}
+.opt-row[aria-pressed="true"] small{color:var(--ink-2)}
+.ichip{border:1.5px solid var(--line);text-transform:capitalize;letter-spacing:0;font-weight:700;font-size:.9rem;background:#fff}
+.ichip[aria-pressed="true"]{background:var(--grad);border-color:transparent;color:#fff}
+.chat-chips .ichip{text-transform:none;font-size:.82rem}
+.ob-input{border-bottom:2px solid var(--line);font-weight:600}
+.ob-input:focus{border-bottom-color:var(--coral);border-bottom-width:2px}
+.plain-in{border:1.5px solid var(--line);background:var(--surface)}
+.plain-in:focus{border-color:var(--coral);background:#fff;box-shadow:0 0 0 4px rgba(255,63,108,.12)}
+.reveal .eyebrow{border-bottom:0;color:var(--coral-d);letter-spacing:.2em}
+.reveal .mega{font-size:clamp(2.8rem,14vw,4.2rem);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;text-transform:uppercase;letter-spacing:-.04em}
+.reveal p.desc{font-family:var(--sans);font-weight:500;color:var(--ink-2)}
+.reveal .facts{border-top:0;background:var(--surface);border-radius:20px;padding:.3rem 1rem}
+.reveal .facts div{border-bottom:1px solid var(--line)}.reveal .facts div:last-child{border:0}
+.reveal .facts span{color:var(--muted);font-weight:700;letter-spacing:.06em}
+.pcard{border:0;background:var(--grad-soft);border-radius:20px;padding:1.1rem 1.1rem 1.2rem}
+.pcard .mega{color:var(--coral-d)}
+
+/* ---------- swipe deck (full-bleed Tinder card) ---------- */
+.sw{background:#fff}
+.sw .plan-top{border:0}
+.sw .bar{margin:0 1rem}
+.sw .deck{flex:1;display:flex;align-items:center;justify-content:center;padding:.8rem .8rem 0}
+.tstack{position:relative;width:100%;max-width:420px;height:min(calc(100dvh - 215px),640px);min-height:420px}
+.tcard{position:absolute;inset:0;border-radius:18px;overflow:hidden;background:#1d1f24;box-shadow:0 18px 40px -18px rgba(18,22,33,.6);color:#fff}
+.tcard .photo{position:absolute;inset:0;height:auto}
+.tcard .photo .em{font-size:7rem}
+.tcard::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.18) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 48%,rgba(0,0,0,.88) 100%);pointer-events:none;z-index:1}
+.tcard.next{transform:scale(.94) translateY(14px);filter:brightness(.82)}
+.tinfo{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:1.1rem 1.15rem 1.25rem}
+.tinfo h2{font-size:2.15rem;line-height:1;letter-spacing:-.03em;display:flex;align-items:baseline;gap:.55rem;flex-wrap:wrap;padding-right:3.2rem}
+.tinfo h2 span{font-size:1.35rem;font-weight:500;opacity:.92}
+.tline{display:flex;align-items:center;gap:.4rem;margin-top:.45rem;font-size:.95rem;opacity:.95}
+.tline svg{width:16px;height:16px}
+.tblurb{margin-top:.55rem;font-size:.9rem;opacity:.85;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ttags{display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.7rem}
+.ttags .tag{background:rgba(255,255,255,.2);color:#fff;backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.25)}
+.tinfo-btn{position:absolute;right:1rem;bottom:1.3rem;z-index:3;width:40px;height:40px;border-radius:50%;background:#fff;color:var(--ink);font-weight:900;font-family:Georgia,serif;font-style:italic;font-size:1.15rem;display:grid;place-items:center;box-shadow:0 6px 14px -6px rgba(0,0,0,.6)}
+.tinfo-btn:hover{transform:scale(1.07)}
+.swipe-card{background:#1d1f24}
+.stamp{top:2.2rem;z-index:4;font-family:var(--sans);font-weight:900;font-size:2.6rem;letter-spacing:.06em;border-width:5px;border-radius:12px;padding:.05rem .75rem;background:transparent}
+.stamp.like{left:1.4rem;color:var(--like);border-color:var(--like);transform:rotate(-16deg)}
+.stamp.nope{right:1.4rem;color:var(--nope);border-color:var(--nope);transform:rotate(16deg)}
+.sw-foot{border:0;background:transparent;gap:1.3rem;align-items:center;padding:1rem 1rem calc(1.1rem + env(safe-area-inset-bottom))}
+.sw-btn{width:66px;height:66px;border:0;background:#fff;box-shadow:0 10px 26px -10px rgba(18,22,33,.45),0 0 0 1px var(--line);display:grid;place-items:center;transition:transform .15s,box-shadow .15s}
+.sw-btn svg{width:30px;height:30px}
+.sw-btn.no{color:var(--nope)}
+.sw-btn.yes{background:#fff;color:var(--like)}
+.sw-btn.inf{width:50px;height:50px;color:var(--info)}
+.sw-btn.inf svg{width:22px;height:22px}
+@media (hover:hover){.sw-btn:hover{transform:scale(1.08);background:#fff}.sw-btn.yes:hover{background:#fff}.sw-btn.no:hover{box-shadow:0 12px 28px -10px rgba(255,61,106,.6),0 0 0 1px var(--line)}.sw-btn.yes:hover{box-shadow:0 12px 28px -10px rgba(22,211,154,.6),0 0 0 1px var(--line)}}
+.sw-prog{font-weight:800;color:var(--muted)}
+.sheet-itin{margin:-1.3rem -1.2rem 0}
+.sheet-itin .ihero .photo{border-radius:26px 26px 0 0}
+
+/* ---------- lists, rows, results, misc ---------- */
+.like-row,.trip-row,.rank-row,.members li,.chk,.exp-row,.pl-row,.act{border-color:var(--line)!important}
+.like-row b,.rank-row b,.trip-row b,.chk b,.pl-row b,.cat-h b{text-transform:none;font-weight:800;letter-spacing:-.01em}
+.like-row .th{border-radius:16px}
+.like-row .go{color:var(--coral)}
+.members{border-top:1px solid var(--line)}
+.members li span,.st,.safe span,.tiles span,.legend,.chat-head small,.warnline,.safe small,.sumline,.lnk{letter-spacing:.04em!important}
+.st{background:var(--surface);font-weight:700}
+.st.decided{background:var(--grad);color:#fff}
+.codebig{border-color:var(--line);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.linkbox{border:1.5px solid var(--line);background:var(--surface)}
+.top-pick{background:var(--grad);color:#fff;border-radius:24px;box-shadow:var(--shadow)}
+.top-pick small{color:rgba(255,255,255,.9)}
+.rank-row .meter i,.meter i,.meter-lg i{background:var(--grad)}
+.rank-row .n{color:var(--coral)}
+.modal-bg{background:rgba(12,14,20,.55);backdrop-filter:blur(4px)}
+.modal{border-radius:26px 26px 0 0;box-shadow:var(--shadow-lg)}
+@media(min-width:700px){.modal-bg{align-items:center}.modal{border-radius:26px;max-width:480px}}
+.seg{border:1.5px solid var(--line);background:var(--surface);padding:3px}
+.seg button{border-radius:999px;text-transform:none;letter-spacing:0;font-weight:700;font-size:.85rem}
+.seg button[aria-selected="true"]{background:#fff;color:var(--ink);box-shadow:0 2px 8px -2px rgba(0,0,0,.2)}
+.safe{border:0;background:var(--surface);border-radius:20px;padding:1rem 1.1rem}
+.tiles{border-top:0;gap:.6rem}
+.tiles div,.tiles div:nth-child(even),.tiles div:nth-child(odd){background:var(--surface);border:0;border-radius:18px;padding:1rem}
+.chat-head{border-bottom:1px solid var(--line)}
+.bub.me{background:var(--grad);color:#fff}
+.bub.bot{background:var(--surface);border:0}
+.map-box{border:1px solid var(--line)}
+.confirm button{border-color:var(--line)}
+.exp-row .cat,.plan .dn,.ib .reg{letter-spacing:.06em}
+.toast{background:var(--ink);font-weight:700;letter-spacing:0}
+.fab{text-transform:none;letter-spacing:0}
+.ph .big{font-size:3.4rem}
+.badge{background:var(--grad-soft);color:var(--coral-d)}
+.key-banner,.warnbox{border-radius:14px}
+
+.modal:focus{outline:none}
+@media(min-width:700px){body.in-app{background:radial-gradient(1200px 600px at 15% 0%,#ffe3ec 0%,transparent 60%),radial-gradient(1000px 600px at 100% 100%,#ffeadb 0%,transparent 55%),#f6f7f9 fixed}}
+@media(min-width:1000px){body.in-app:has(.phone.app){background:#fff}}
+.lp-meta{flex-wrap:nowrap;gap:clamp(.9rem,5vw,3rem);text-align:center}
+.lp-meta span{max-width:9rem}
+/* ---------- credits ---------- */
+.credits td,.credits th{padding:.55rem .4rem;border-bottom:1px solid var(--line);font-size:.82rem;text-align:left;vertical-align:top}
+.credits th{font-size:.7rem;color:var(--muted);letter-spacing:.06em}
+.credits a{color:var(--coral-d);font-weight:700}
+
+/* ---------- INTRO (6–8 s, once per visit) ---------- */
+#intro{position:fixed;inset:0;z-index:200;background:#0b0b0e;color:#fff;overflow:hidden;display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;transition:opacity .55s ease,visibility .55s}
+#intro.out{opacity:0;visibility:hidden}
+#intro .i-glow{position:absolute;width:120vmax;height:120vmax;border-radius:50%;background:radial-gradient(closest-side,rgba(255,63,108,.26),rgba(255,138,61,.08) 45%,transparent 70%);animation:iglow 7s ease-in-out both}
+@keyframes iglow{from{transform:scale(.6);opacity:0}to{transform:scale(1.05);opacity:1}}
+#intro .i-word{position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);font-family:var(--display);font-weight:400;font-size:clamp(7rem,30vw,24rem);line-height:.8;letter-spacing:.01em;white-space:nowrap;
+  background:radial-gradient(circle,rgba(255,255,255,.95) 1.15px,transparent 1.7px) 0 0/5px 5px,var(--grad);background-blend-mode:multiply;-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0;animation:iword 1.1s .15s cubic-bezier(.2,.8,.2,1) forwards}
+#intro .i-word::after{content:attr(data-t);position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,79,99,.55),rgba(255,138,61,.15));-webkit-background-clip:text;background-clip:text;color:transparent;mix-blend-mode:screen}
+@keyframes iword{from{opacity:0;transform:translate(-50%,-30%);letter-spacing:.2em}to{opacity:1;transform:translate(-50%,-52%);letter-spacing:.01em}}
+#intro .i-stack{position:relative;width:min(62vw,300px);aspect-ratio:3/4;z-index:2}
+#intro .i-card{position:absolute;inset:0;background:#fff;padding:9px 9px 44px;border-radius:6px;box-shadow:0 30px 60px -20px rgba(0,0,0,.85),0 0 0 1px rgba(0,0,0,.05);transform:translate3d(var(--x),130vh,0) rotate(var(--r0));will-change:transform}
+#intro .i-card.up{animation:iup .95s cubic-bezier(.16,.84,.26,1) var(--d) forwards}
+@keyframes iup{0%{transform:translate3d(var(--x),130vh,0) rotate(var(--r0))}70%{transform:translate3d(var(--x),-2.5%,0) rotate(calc(var(--r) * .7))}100%{transform:translate3d(var(--x),0,0) rotate(var(--r))}}
+#intro .i-card .im{position:absolute;inset:9px 9px 44px;border-radius:2px;background:#ddd center/cover}
+#intro .i-card figcaption{position:absolute;left:12px;right:12px;bottom:11px;color:#16181d;font-weight:800;font-size:.86rem;letter-spacing:.02em;display:flex;justify-content:space-between;align-items:baseline}
+#intro .i-card figcaption small{font-weight:600;color:#8a8f99;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase}
+#intro .i-card .st-like{position:absolute;left:20px;top:22px;font-weight:900;font-size:1.8rem;letter-spacing:.06em;color:var(--like);border:4px solid var(--like);border-radius:10px;padding:0 .5rem;transform:rotate(-16deg);opacity:0}
+#intro .i-top{cursor:grab}
+#intro .i-top.drag{cursor:grabbing}
+#intro .i-hint{position:absolute;left:50%;bottom:calc(9vh + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:.7rem;padding:.75rem 1.3rem;border-radius:999px;background:rgba(255,255,255,.1);backdrop-filter:blur(10px);font-weight:700;font-size:.95rem;white-space:nowrap;opacity:0;transition:opacity .4s,transform .4s}
+#intro .i-hint.on{opacity:1}
+#intro .i-hint i{font-style:normal;display:inline-block;animation:inudge 1s ease-in-out infinite}
+@keyframes inudge{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
+#intro .i-tag{position:absolute;top:calc(6vh + env(safe-area-inset-top));left:0;right:0;text-align:center;z-index:3;font-size:.72rem;font-weight:800;letter-spacing:.42em;text-transform:uppercase;opacity:0;animation:ifade .6s .5s forwards}
+@keyframes ifade{to{opacity:.75}}
+#intro .i-skip{position:absolute;top:calc(1rem + env(safe-area-inset-top));right:1rem;z-index:4;min-height:44px;padding:.5rem 1.1rem;border-radius:999px;color:#fff;font-weight:700;font-size:.85rem;background:rgba(255,255,255,.1);backdrop-filter:blur(8px)}
+#intro .i-skip:hover{background:rgba(255,255,255,.2)}
+#intro .i-prog{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--grad);transform-origin:0 50%;transform:scaleX(0);z-index:4}
+#intro.go .i-card:not(.i-top){transition:transform .7s cubic-bezier(.5,0,.75,0),opacity .7s;opacity:0}
+@media (max-aspect-ratio:4/5){
+  #intro .i-word{top:21%;font-size:clamp(6rem,33vw,12rem)}
+  @keyframes iword{from{opacity:0;transform:translate(-50%,-30%);letter-spacing:.2em}to{opacity:1;transform:translate(-50%,-52%);letter-spacing:.01em}}
+  #intro .i-stack{margin-top:15vh;width:min(66vw,300px)}
+}
+@media (prefers-reduced-motion:reduce){
+  #intro .i-card.up{animation:none;transform:translate3d(var(--x),0,0) rotate(var(--r))}
+  #intro .i-word{animation:none;opacity:1}
+}
+
 </style>
 </head>
 <body>
 <div id="root" tabindex="-1"></div>
+
+<!-- ============================================================
+     SECTION 0 — INTRO (once per visit, 6–8 s): destination prints
+     fly up and stack over a giant TOURLY; swipe the top one right
+     (or wait) to enter. Skippable. Runs before the app boots.
+     ============================================================ -->
+<script>
+(function(){
+  const KEY = "tourly_intro_seen";
+  let seen = false; try{ seen = sessionStorage.getItem(KEY) === "1"; }catch(_){}
+  if(seen || /access_token=|error_description=/.test(location.hash)) return;
+  try{ sessionStorage.setItem(KEY, "1"); }catch(_){}
+
+  const CARDS = [   // bottom of the stack first; the last one is the card you swipe
+    ["mulki-backwaters","Mulki","Karnataka"], ["shimla","Shimla","Himachal"], ["ladakh","Pangong","Ladakh"],
+    ["udaipur","Udaipur","Rajasthan"], ["munnar","Munnar","Kerala"], ["spiti","Spiti","Himachal"],
+    ["andaman","Havelock","Andaman"], ["varkala","Varkala","Kerala"]
+  ];
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const STEP = reduce ? 0 : 0.34, START = 0.45, AUTO = reduce ? 2600 : 6800;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+
+  const el = document.createElement("div");
+  el.id = "intro"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Welcome to TOURLY");
+  el.innerHTML = `<div class="i-glow"></div><div class="i-word" data-t="TOURLY" aria-hidden="true">TOURLY</div>
+    <div class="i-tag">Swipe right on India</div>
+    <div class="i-stack">${CARDS.map(([img, name, reg], i) => {
+      const r = i === CARDS.length - 1 ? rnd(-2, 2) : rnd(-9, 9);
+      return `<figure class="i-card${i === CARDS.length - 1 ? " i-top" : ""}" style="--x:${(rnd(-14, 14)).toFixed(1)}px;--r:${r.toFixed(1)}deg;--r0:${(r + rnd(-14, 14)).toFixed(1)}deg;--d:${(START + i * STEP).toFixed(2)}s;z-index:${i + 1}">
+        <div class="im" style="background-image:url('images/intro/${img}.jpg')"></div>
+        ${i === CARDS.length - 1 ? `<span class="st-like">LIKE</span>` : ""}
+        <figcaption>${name}<small>${reg}</small></figcaption></figure>`;
+    }).join("")}</div>
+    <div class="i-hint" aria-hidden="true">Swipe right to start <i>→</i></div>
+    <button class="i-skip" type="button">Skip</button><div class="i-prog"></div>`;
+  document.body.appendChild(el);
+  document.documentElement.style.overflow = "hidden";
+
+  // start flying once the photos are in (max 900 ms wait so slow networks still get the show)
+  const imgs = CARDS.map(([img]) => { const im = new Image(); im.src = `images/intro/${img}.jpg`; return im.decode ? im.decode().catch(() => {}) : Promise.resolve(); });
+  let t0 = 0, done = false, timer = 0;
+  const launch = () => {
+    if(t0) return; t0 = performance.now();
+    el.querySelectorAll(".i-card").forEach(c => c.classList.add("up"));
+    const prog = el.querySelector(".i-prog");
+    prog.animate([{transform:"scaleX(0)"}, {transform:"scaleX(1)"}], {duration:AUTO, easing:"linear", fill:"forwards"});
+    const landed = (START + (CARDS.length - 1) * STEP + 0.95) * 1000;
+    setTimeout(() => { if(!done){ el.querySelector(".i-hint").classList.add("on"); nudge(); } }, reduce ? 300 : landed);
+    timer = setTimeout(() => finish(1), AUTO);
+  };
+  const whenVisible = () => document.visibilityState === "visible" ? Promise.resolve() : new Promise(r => {
+    const f = () => { if(document.visibilityState === "visible"){ document.removeEventListener("visibilitychange", f); r(); } };
+    document.addEventListener("visibilitychange", f);
+  });
+  Promise.race([Promise.all(imgs), new Promise(r => setTimeout(r, 900))]).then(whenVisible).then(launch);
+
+  const top = el.querySelector(".i-top"), like = top.querySelector(".st-like");
+  const base = () => getComputedStyle(top).getPropertyValue("--r").trim() || "0deg";
+  function place(dx, anim){
+    top.style.transition = anim ? "transform .45s cubic-bezier(.2,.9,.3,1)" : "none";
+    top.style.animation = "none";
+    top.style.transform = `translate3d(calc(var(--x) + ${dx}px),${-Math.abs(dx) * .04}px,0) rotate(calc(${base()} + ${dx / 16}deg))`;
+    like.style.opacity = Math.max(0, Math.min(1, dx / 90));
+  }
+  function nudge(){ if(done || drag || reduce) return; place(46, true); setTimeout(() => { if(!done && !drag) place(0, true); }, 520); }
+
+  function finish(dir){
+    if(done) return; done = true; clearTimeout(timer);
+    el.classList.add("go"); el.querySelector(".i-hint").classList.remove("on");
+    if(dir){
+      top.style.animation = "none";
+      top.style.transition = "transform .6s cubic-bezier(.4,0,.7,.2)";
+      like.style.transition = "opacity .2s"; like.style.opacity = 1;
+      top.style.transform = `translate3d(130vw,-6vh,0) rotate(28deg)`;
+    }
+    el.querySelectorAll(".i-card:not(.i-top)").forEach((c, i) => { c.style.animation = "none"; c.style.transform = `translate3d(${(i % 2 ? 1 : -1) * rnd(20, 60)}vw,-120vh,0) rotate(${rnd(-40, 40)}deg)`; });
+    setTimeout(() => el.classList.add("out"), dir ? 380 : 120);
+    setTimeout(() => { el.remove(); document.documentElement.style.overflow = ""; window.dispatchEvent(new Event("tourly:introdone")); }, dir ? 950 : 700);
+  }
+  window.tourlyIntroActive = () => !done;
+
+  // drag / tap on the top card (enabled from the start; before it lands a tap just enters)
+  let drag = false, sx = 0, dx = 0, pid = null, moved = false;
+  top.addEventListener("pointerdown", e => { if(done) return; drag = true; moved = false; sx = e.clientX; dx = 0; pid = e.pointerId; try{ top.setPointerCapture(pid); }catch(_){} top.classList.add("drag"); });
+  top.addEventListener("pointermove", e => { if(!drag) return; dx = e.clientX - sx; if(Math.abs(dx) > 6) moved = true; if(moved) place(dx); });
+  const up = () => {
+    if(!drag) return; drag = false; top.classList.remove("drag");
+    if(!moved || dx > 80) finish(1);           // tap or right swipe → enter
+    else if(dx < -80) finish(0);               // left swipe → enter too, without the LIKE
+    else place(0, true);
+  };
+  top.addEventListener("pointerup", up); top.addEventListener("pointercancel", up);
+  el.querySelector(".i-skip").addEventListener("click", () => finish(0));
+  document.addEventListener("keydown", function k(e){
+    if(done){ document.removeEventListener("keydown", k); return; }
+    if(e.key === "ArrowRight" || e.key === "Enter" || e.key === " "){ e.preventDefault(); finish(1); }
+    else if(e.key === "Escape" || e.key === "ArrowLeft"){ e.preventDefault(); finish(0); }
+  });
+})();
+</script>
 
 <!-- ============================================================
      SECTION 2 — DATA (placeholder itineraries; replace with API later)
@@ -512,12 +952,16 @@ const STYLE_KEYS = ["adventurous","relaxed","culture","foodie","spiritual"];
 const itinKind = it => it.tags.includes("adventurous") ? "Adventure" : "Relax & Sightseeing";
 const fmtINR = n => "₹" + Number(n).toLocaleString("en-IN");
 const TABS = [
-  {key:"home",      label:"Discover",  icon:"🧭", hash:"#/app/home"},
-  {key:"budget",    label:"Budget",    icon:"💸", hash:"#/app/budget"},
-  {key:"places",    label:"Places",    icon:"📍", hash:"#/app/places"},
-  {key:"echo",      label:"Echo",      icon:"💬", hash:"#/app/echo"},
-  {key:"dashboard", label:"Dashboard", icon:"📊", hash:"#/app/dashboard"}
+  {key:"home",      label:"Discover",  icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m15.8 8.2-2.2 5.4-5.4 2.2 2.2-5.4z"/></svg>', hash:"#/app/home"},
+  {key:"budget",    label:"Budget",    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="14" rx="3"/><path d="M2.5 10h19M16 15h2"/><path d="M6 6V4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V6"/></svg>', hash:"#/app/budget"},
+  {key:"places",    label:"Places",    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.5s-7-6.3-7-12a7 7 0 0 1 14 0c0 5.7-7 12-7 12z"/><circle cx="12" cy="9.5" r="2.6"/></svg>', hash:"#/app/places"},
+  {key:"echo",      label:"Echo",      icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.6L3.5 21l1.4-4.4A8.5 8.5 0 1 1 20.5 12z"/><path d="M12 8.2v.01M9 12h6"/></svg>', hash:"#/app/echo"},
+  {key:"dashboard", label:"Dashboard", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><rect x="4.5" y="11" width="3.5" height="7" rx="1"/><rect x="10.25" y="6" width="3.5" height="12" rx="1"/><rect x="16" y="13.5" width="3.5" height="4.5" rx="1"/></svg>', hash:"#/app/dashboard"}
 ];
+const LOGO = (href, cls) => `<a class="logo ${cls||""}" href="${href}" aria-label="TOURLY home"><span class="mark"></span><span class="wm">TOURLY</span></a>`;
+const PIN = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5c-4.6 0-8.2 3.6-8.2 8.1 0 6.1 7.2 12.4 7.5 12.7.4.3.9.3 1.3 0 .3-.3 7.5-6.6 7.5-12.7 0-4.5-3.6-8.1-8.1-8.1zm0 11.7a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></svg>';
+const WALL = ["varkala","ladakh","udaipur","munnar","hampi","shimla","goa","kashmir","spiti","alleppey","sikkim","andaman","jaipur","rishikesh","coorg-trek","darjeeling","mulki-backwaters","gokarna-trek","nandi-hills-sunrise-retreat","chennai","mulki-surf","coorg-coffee","gokarna-beach-hop","nandi-hills-cycle-trek"];
+const photoWall = () => `<div class="lp-bg" aria-hidden="true">${WALL.concat(WALL.slice(0,12)).map(n => `<div style="background-image:url('images/intro/${n}.jpg')"></div>`).join("")}</div>`;
 </script>
 
 <!-- ============================================================
@@ -527,83 +971,91 @@ const TABS = [
 <script>
 /* 3a — landing */
 function viewLanding(){
-  return `
-  <header class="land-nav">
-    <a class="logo" href="#/"><i>✈️</i>Tinder For Travel</a>
-    <nav>${currentUser()
-      ? `<a class="btn" href="#/app/home" style="padding:.6rem 1.1rem">Open app</a>`
-      : `<a class="link" href="#/login">Log in</a><a class="btn" href="#/signup" style="padding:.6rem 1.1rem">Sign up</a>`}</nav>
-  </header>
-  <section class="hero">
-    <div>
-      <span class="kicker">Trips, but make it a match</span>
-      <h1>Swipe right on your <em>next</em> adventure.</h1>
-      <p class="sub">Tell us who you are, and we'll line up itineraries you'll actually fall for. No more 40 open tabs.</p>
-      <div class="cta">
-        ${currentUser()
-          ? `<a class="btn" href="#/app/home">Continue →</a>`
-          : `<a class="btn" href="#/signup">Start swiping →</a>
-        <a class="btn ghost" href="#/login">I have an account</a>`}
-      </div>
-    </div>
-    <div class="collage" aria-hidden="true">
-      <div class="tile t1">🏔️</div><div class="tile t2">🏝️</div><div class="tile t3">🌅</div>
-      <div class="match">💛 It's a match: Lisbon</div>
-    </div>
-  </section>
+  const u = currentUser();
+  return `<div class="lp">${photoWall()}
+    <header class="lp-nav">${LOGO("#/","white")}
+      <nav>${u ? `<a class="pill-w" href="#/app/home">Open app</a>` : `<a class="pill-o" href="#/signup">Sign up</a><a class="pill-w" href="#/login">Log in</a>`}</nav></header>
+    <main class="lp-hero">
+      <span class="eyebrow">Trips, but make it a match</span>
+      <h1>Swipe right on <em>India.</em></h1>
+      <p>Tell us how you travel. We'll deal you hand-picked itineraries, from Varkala's cliffs to Spiti's monasteries. Swipe, match with your crew, go.</p>
+      ${u ? `<a class="btn" href="#/app/home">Continue swiping</a>` : `<a class="btn" href="#/signup">Create account</a>`}
+    </main>
+    <div class="lp-meta"><span><b>${ITINERARIES.length}</b>ready-made trips</span><span><b>${new Set(ITINERARIES.map(i => i.region)).size}</b>states to start with</span><span><b>1</b>link for your whole crew</span></div>
+  </div>
   <section class="how"><div class="how-in">
-    <h2>How it works</h2>
+    <h2>How TOURLY works</h2>
     <ol class="steps">
-      <li class="step"><b>1</b><h3>Tell us who you are</h3><p>Solo or group, your budget, your travel persona. Two minutes, tops.</p></li>
-      <li class="step"><b>2</b><h3>Swipe itineraries</h3><p>Real day-by-day plans with costs. Like what you love, skip what you don't.</p></li>
-      <li class="step"><b>3</b><h3>Go together</h3><p>Match with friends or fellow travellers and book the whole thing as a crew.</p></li>
+      <li class="step"><b>1</b><h3>Tell us who you are</h3><p>Your travel style, pace, interests and budget. Two minutes, tops.</p></li>
+      <li class="step"><b>2</b><h3>Swipe itineraries</h3><p>Real day-by-day plans with costs. Right for love, left for nope.</p></li>
+      <li class="step"><b>3</b><h3>Match with your crew</h3><p>Share one link, everyone swipes, and the trip the group loves wins.</p></li>
     </ol>
   </div></section>
-  <footer class="foot"><span>© 2026 Tinder For Travel</span><span>Made for people who say "yes, let's go".</span></footer>`;
+  <footer class="foot"><span>© 2026 TOURLY</span><span><a href="#/credits">Photo credits</a> · Made for people who say "yes, let's go".</span></footer>`;
 }
 
 /* 3b — auth */
-function authVisual(title, text){
-  return `<aside class="auth-vis">
-    <a class="logo" href="#/"><i>✈️</i>Tinder For Travel</a>
-    <span class="float f1">🗺️</span><span class="float f2">🧳</span>
-    <h2>${title}</h2><p>${text}</p></aside>`;
+function authShell(inner){
+  return `<div class="lp auth-lp">${photoWall()}<div class="auth-card">
+    <a class="x" href="#/" aria-label="Close">✕</a><div class="mark-lg" aria-hidden="true"></div>${inner}</div></div>`;
 }
 function viewSignup(){
-  return `<div class="auth">
-    ${authVisual("Your next trip is waiting.","Make an account and start swiping through itineraries built for you.")}
-    <form class="auth-form" onsubmit="return doSignup(event)" novalidate>
-      <a class="back" href="#/">← Back</a>
-      <h1>Create your account</h1><p class="lede">Takes less time than packing.</p>
+  return authShell(`<form onsubmit="return doSignup(event)" novalidate>
+      <h1>Create account</h1><p class="lede">Your next trip is a swipe away.</p>
       <label class="field"><span>Name</span><input type="text" name="name" placeholder="Alex Rivera" autocomplete="name"><small class="err" aria-live="polite" data-err="name"></small></label>
       <label class="field"><span>Email</span><input type="email" name="email" placeholder="you@example.com" autocomplete="email"><small class="err" aria-live="polite" data-err="email"></small></label>
       <label class="field"><span>Password</span><input type="password" name="password" placeholder="At least 6 characters" autocomplete="new-password"><small class="err" aria-live="polite" data-err="password"></small></label>
       <small class="err form-err" aria-live="polite" data-err="form"></small>
       <p class="okmsg" aria-live="polite" data-ok></p>
-      <button class="btn dark block" type="submit">Sign up &amp; start swiping</button>
-      <p class="alt">Already travelling with us? <a href="#/login">Log in</a></p>
-    </form></div>`;
+      <button class="btn block" type="submit">Create account</button>
+      <p class="alt">Already have an account? <a href="#/login">Log in</a></p>
+      <p class="legal">By creating an account you agree to travel more.</p>
+    </form>`);
 }
 function viewLogin(){
-  return `<div class="auth">
-    ${authVisual("Welcome back, wanderer.","Your saved matches and trip plans are right where you left them.")}
-    <form class="auth-form" onsubmit="return doLogin(event)" novalidate>
-      <a class="back" href="#/">← Back</a>
-      <h1>Log in</h1><p class="lede">Pick up where you left off.</p>
+  return authShell(`<form onsubmit="return doLogin(event)" novalidate>
+      <h1>Welcome back</h1><p class="lede">Your matches and trips are right where you left them.</p>
       <label class="field"><span>Email</span><input type="email" name="email" placeholder="you@example.com" autocomplete="email"></label>
       <label class="field"><span>Password</span><input type="password" name="password" placeholder="••••••••" autocomplete="current-password"></label>
       <small class="err form-err" aria-live="polite" data-err="form"></small>
-      <button class="btn dark block" type="submit">Log in</button>
-      <p class="alt">New here? <a href="#/signup">Create an account</a></p>
-    </form></div>`;
+      <button class="btn block" type="submit">Log in</button>
+      <p class="alt">New to TOURLY? <a href="#/signup">Create an account</a></p>
+    </form>`);
 }
+const PHOTO_CREDITS = [["alleppey","Houseboat on Alleppey backwaters (Kerala, India 2023) (52703799587)","Paul Arps from The Netherlands","CC BY 2.0","https://commons.wikimedia.org/wiki/File:Houseboat_on_Alleppey_backwaters_(Kerala,_India_2023)_(52703799587).jpg"],["andaman","Radhanagar beach, Havelock islands, Andaman and Nicobar","Anirvan Shukla","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Radhanagar_beach,_Havelock_islands,_Andaman_and_Nicobar.JPG"],["chennai","Marina beach 2","SanthoshKhan Annadhurai","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Marina_beach_2.jpg"],["coorg-coffee","Coffee Shade Trees Paddy Fields Coorg Feb24 R16 07670","This Photo was taken by Timothy A. Gonsalves. Feel free to use my photos, but p","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Coffee_Shade_Trees_Paddy_Fields_Coorg_Feb24_R16_07670.jpg"],["coorg-trek","Tadiandamol Trek 25Aug Pic 1 View From Top","Navi guy","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Tadiandamol_Trek_25Aug_Pic_1_View_From_Top.jpg"],["darjeeling","PXL 20240323 065728783 Cloud and Tea Garden at Namring Tea Garden Darjeeling West Bengal 734226 19","Sourabh.biswas003","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:PXL_20240323_065728783_Cloud_and_Tea_Garden_at_Namring_Tea_Garden_Darjeeling_West_Bengal_734226_19.jpg"],["food","A Thali, famous South Indian meal served on a banana leaf","Melanie M","CC BY 2.0","https://commons.wikimedia.org/wiki/File:A_Thali,_famous_South_Indian_meal_served_on_a_banana_leaf.jpg"],["goa","Palolem Beach (5580920479)","Nico Crisafulli from USA","CC BY 2.0","https://commons.wikimedia.org/wiki/File:Palolem_Beach_(5580920479).jpg"],["gokarna-beach-hop","PXL 20260103 101009613 People and Beach Om Beach Gokarna, Karnataka 17","Sourabh.biswas003","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:PXL_20260103_101009613_People_and_Beach_Om_Beach_Gokarna,_Karnataka_17.jpg"],["gokarna-trek","Sunset in the Arabian sea, Kudle Beach, Gokarna, Karnataka","Pranabandhu Nayak","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Sunset_in_the_Arabian_sea,_Kudle_Beach,_Gokarna,_Karnataka.jpg"],["hampi","Hampi - Vittala Temple - Entrance Gopuram","Ingo Mehling","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Hampi_-_Vittala_Temple_-_Entrance_Gopuram.jpg"],["jaipur","Jaigarh Fort, Amer, Jaipur, 20191218 1613 9402","Jakub Hałun","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Jaigarh_Fort,_Amer,_Jaipur,_20191218_1613_9402.jpg"],["kashmir","Dal Lake Hazratbal Srinagar","Suhail Skindar Sofi","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Dal_Lake_Hazratbal_Srinagar.jpg"],["ladakh","Pangong Tso in eastern Ladakh(Changthang)","Stanzin1945","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Pangong_Tso_in_eastern_Ladakh(Changthang).jpg"],["mulki-backwaters","ಸಶಿಹಿತ್ಲು ಕಡಲ್","Hithesh Karkera","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:%E0%B2%B8%E0%B2%B6%E0%B2%BF%E0%B2%B9%E0%B2%BF%E0%B2%A4%E0%B3%8D%E0%B2%B2%E0%B3%81_%E0%B2%95%E0%B2%A1%E0%B2%B2%E0%B3%8D.jpg"],["mulki-surf","Mangalore Beach","Dattatreya N R","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Mangalore_Beach.jpg"],["munnar","Munnar tea garden Nov-2026 1","Joydeep Chakraborty","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Munnar_tea_garden_Nov-2026_1.jpg"],["nandi-hills-cycle-trek","Sunrise at Nandi Hills","JzG","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Sunrise_at_Nandi_Hills.jpg"],["nandi-hills-sunrise-retreat","Sun rising over a blanket of clouds, Nandi Hills, Karnataka (edit)","Original: Sri Chakra Pranav Derivative work: UnpetitproleX","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Sun_rising_over_a_blanket_of_clouds,_Nandi_Hills,_Karnataka_(edit).jpg"],["rishikesh","The Ganges at Rishikesh - 1","Emőke Dénes","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:The_Ganges_at_Rishikesh_-_1.jpg"],["shimla","Landscape of Shimla , Himachal Pradesh","Navneet Sharma","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Landscape_of_Shimla_,_Himachal_Pradesh.jpg"],["sikkim","Talung, Kanchenjunga and Simvo from Zuluk, Sikkim (cropped)","Madhumita Das","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Talung,_Kanchenjunga_and_Simvo_from_Zuluk,_Sikkim_(cropped).jpg"],["spiti","Key Monastery, SPITI (Himachal Pradesh, INDIA)","Rohitsharma1812","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Key_Monastery,_SPITI_(Himachal_Pradesh,_INDIA).jpg"],["udaipur","20191207 City Palace, Mohan Temple and Lake Pichola, Udaipur, 1523 7262","Jakub Hałun","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:20191207_City_Palace,_Mohan_Temple_and_Lake_Pichola,_Udaipur,_1523_7262.jpg"],["varkala","Varkala cliff 06","Ganesh Mohan T","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Varkala_cliff_06.jpg"]];   // [file, title, author, licence, source]
+function viewCredits(){
+  return `<div class="phone">${hdr("#/", "Photo credits")}<main class="screen">
+    <h1 class="mega">Photo credits</h1>
+    <p class="ob-hint">Every destination photo in TOURLY comes from Wikimedia Commons and is used under its free licence. We resized and cropped them to fit the app.</p>
+    <table class="credits" style="width:100%;border-collapse:collapse"><thead><tr><th>Photo</th><th>Author</th><th>Licence</th></tr></thead><tbody>
+    ${PHOTO_CREDITS.map(([f, title, author, lic, src]) => `<tr><td><a href="${esc(src)}" target="_blank" rel="noopener noreferrer">${esc(title)}</a></td><td>${esc(author)}</td><td>${esc(lic)}</td></tr>`).join("")}
+    </tbody></table></main></div>`;
+}
+
+/* ---------- "WELCOME TO TOURLY" voice: plays once, the first time a new account reaches the app ---------- */
+const WELCOME_KEY = "tourly_welcome_pending";
+let welcomeAudio = null;
+function primeWelcome(){ try{ localStorage.setItem(WELCOME_KEY, "1"); }catch(_){} loadWelcome(); }
+function loadWelcome(){ if(!welcomeAudio){ welcomeAudio = new Audio("audio/welcome-to-tourly.m4a"); welcomeAudio.preload = "auto"; try{ welcomeAudio.load(); }catch(_){} } return welcomeAudio; }
+function welcomePending(){ try{ return localStorage.getItem(WELCOME_KEY) === "1"; }catch(_){ return false; } }
+function playWelcome(){
+  if(!welcomePending()) return;
+  const a = loadWelcome(); a.currentTime = 0; a.volume = 1;
+  const p = a.play();
+  const ok = () => { try{ localStorage.removeItem(WELCOME_KEY); }catch(_){} };
+  if(p && p.then) p.then(ok, () => {   // blocked without a tap: play on the very next one
+    const once = () => { document.removeEventListener("pointerdown", once, true); if(welcomePending()) a.play().then(ok, () => {}); };
+    document.addEventListener("pointerdown", once, true);
+  }); else ok();
+}
+
 /* auth handlers live in SECTION 3g (doSignup / doLogin) */
 
 /* 3c — app shell (wraps any in-app screen) */
 function shell(activeKey, inner){
-  return `<div class="phone">
+  return `<div class="phone app">
     <header class="topbar">
-      <a class="logo" href="#/app/home"><i>✈️</i>Tinder For Travel</a>
+      ${LOGO("#/app/home")}
       ${topbarUser()}
     </header>
     <main class="screen">${inner}</main>
@@ -618,8 +1070,8 @@ function itinPhoto(it, cls){
 }
 function itinCard(it){
   const tags = it.tags.filter(t => !STYLE_KEYS.includes(t)).slice(0,2);
-  return `<button class="card" type="button" data-id="${it.id}" onclick="location.hash='#/itinerary/${it.id}'">
-    <div class="hero-img" style="background:${it.bg}"><span class="days">${it.days} ${it.days===1?"day":"days"}</span>${it.emoji}<img src="${esc(it.image)}" alt="${esc(it.place)} photo" draggable="false" onerror="this.remove()"></div>
+  return `<button class="card" type="button" data-id="${it.id}" onclick="location.hash='#/itinerary/${it.id}'" aria-label="${esc(it.place)}, ${it.days} ${it.days===1?"day":"days"}">
+    <div class="hero-img" style="background:${it.bg}"><span class="days">${it.days} ${it.days===1?"day":"days"}</span>${it.emoji}<img src="${esc(it.image)}" alt="" draggable="false" loading="lazy" onerror="this.remove()"></div>
     <div class="body"><h4>${esc(it.place)}</h4>
       <p class="cost">${esc(it.region)} · <b>~${fmtINR(it.costPerPerson)}</b> pp</p>
       <div class="tags">${tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div></div>
@@ -629,21 +1081,22 @@ function viewHome(){
   const groups = ["Adventure","Relax & Sightseeing"];
   const rows = groups.map(g=>{
     const list = ITINERARIES.filter(i=>itinKind(i)===g);
-    return `<div class="row-h"><h3>${g}</h3><span>${list.length} trips →</span></div>
+    return `<div class="row-h"><h3>${g}</h3><span>${list.length} trips</span></div>
       <div class="hscroll">${list.map(itinCard).join("")}</div>`;
   }).join("");
   return shell("home", `
-    <section class="plan-hero">
-      <h1>Plan your perfect match</h1>
-      <p>Answer a few quick questions and we'll find trips that fit you, your wallet and your crew.</p>
+    <section class="plan-hero" style="--hero-img:url('images/varkala.jpg')">
+      <span class="kick">New deck</span>
+      <h1>Find your perfect travel match</h1>
+      <p>Answer a few quick questions and we'll deal you trips that fit you, your wallet and your crew.</p>
       <div class="chips">
-        <span class="chip">👥 Solo or Group</span><span class="chip">💰 Budget</span>
-        <span class="chip">🎭 Your travel persona</span><span class="chip">🌍 Destination</span>
+        <span class="chip">Solo or group</span><span class="chip">Budget</span>
+        <span class="chip">Your persona</span><span class="chip">Destination</span>
       </div>
-      <a class="btn light" href="#/plan" onclick="freshPlan()">Plan a trip →</a>
+      <a class="btn light" href="#/plan" onclick="freshPlan()">Start a deck</a>
     </section>
     <h2 class="sec-h">Ready-made itineraries</h2>
-    <p class="sec-sub">Skip the planning. Browse trips other travellers love.</p>
+    <p class="sec-sub">Skip the planning. Tap one to see the full day-by-day plan.</p>
     ${rows}
     ${myTripsHtml()}`);
 }
@@ -739,6 +1192,7 @@ async function doSignup(e){
       if(okEl) okEl.textContent = "Almost there! We sent a link to " + email + ". Open it to confirm, then log in.";
       btn.disabled = false; return false;
     }
+    primeWelcome();
     await afterAuth(data.session.user);
     go("/onboarding"); toast("Welcome, " + name.split(/\s+/)[0] + "!");
   }catch(err){ setErr(f,"form","Couldn't reach the server. Try again."); btn.disabled = false; }
@@ -804,11 +1258,11 @@ function retake(e){
 
 /* onboarding data */
 const OB_STYLES = [
-  {k:"adventurous", t:"Adventurous",       s:"Peaks, trails, adrenaline",  e:"🏔️", bg:"linear-gradient(150deg,#6fb3d6,#27608a)"},
-  {k:"relaxed",     t:"Relaxed sightseer", s:"Views, beaches, no rush",    e:"🏖️", bg:"linear-gradient(150deg,#ffc27a,#e0703a)"},
-  {k:"culture",     t:"Culture",           s:"Museums, history, old towns",e:"🏛️", bg:"linear-gradient(150deg,#d99ab0,#8a3a5e)"},
-  {k:"foodie",      t:"Foodie",            s:"Markets, street food, tables",e:"🍜", bg:"linear-gradient(150deg,#f3c14f,#c9482c)"},
-  {k:"spiritual",   t:"Spiritual",         s:"Temples, stillness, retreats",e:"🕉️", bg:"linear-gradient(150deg,#9ec7a3,#3f6f55)"}
+  {k:"adventurous", t:"Adventurous",       s:"Peaks, trails, adrenaline",  e:"🏔️", bg:"linear-gradient(180deg,rgba(0,0,0,.05) 20%,rgba(0,0,0,.7) 100%),url(images/ladakh.jpg) center/cover"},
+  {k:"relaxed",     t:"Relaxed sightseer", s:"Views, beaches, no rush",    e:"🏖️", bg:"linear-gradient(180deg,rgba(0,0,0,.05) 20%,rgba(0,0,0,.7) 100%),url(images/goa.jpg) center/cover"},
+  {k:"culture",     t:"Culture",           s:"Museums, history, old towns",e:"🏛️", bg:"linear-gradient(180deg,rgba(0,0,0,.05) 20%,rgba(0,0,0,.7) 100%),url(images/udaipur.jpg) center/cover"},
+  {k:"foodie",      t:"Foodie",            s:"Markets, street food, tables",e:"🍜", bg:"linear-gradient(180deg,rgba(0,0,0,.05) 20%,rgba(0,0,0,.7) 100%),url(images/food.jpg) center/cover"},
+  {k:"spiritual",   t:"Spiritual",         s:"Temples, stillness, retreats",e:"🕉️", bg:"linear-gradient(180deg,rgba(0,0,0,.05) 20%,rgba(0,0,0,.7) 100%),url(images/rishikesh.jpg) center/cover"}
 ];
 const OB_PACES = [
   {k:"slow",     t:"Slow",     s:"One or two things a day. Linger."},
@@ -861,14 +1315,14 @@ function obNext(){
   lsDel(LS.draft);
   ob.step = 5; render(); toast("Persona saved");
 }
-function obExit(){ ob = null; go("/app/home"); }
+function obExit(){ ob = null; go("/app/home"); playWelcome(); }
 
 function viewOnboarding(){
   if(!ob) ob = loadOb();
   const d = ob.data, s = ob.step;
   if(s === 5){
     const p = getProfile(currentUser().id);
-    return `<div class="phone ob"><div class="ob-top"><a class="logo" href="#/app/home"><i>✈️</i>Tinder For Travel</a></div>
+    return `<div class="phone ob"><div class="ob-top">${LOGO("#/app/home")}</div>
       <div class="bar"><i style="width:100%"></i></div>
       <div class="ob-body reveal">
         <div class="eyebrow">Meet your traveller</div>
@@ -892,7 +1346,7 @@ function viewOnboarding(){
   if(s === 4) body = `<span class="lbl" style="margin-top:0">Budget</span>${OB_BUDGETS.map(o => `<button type="button" class="opt-row" aria-pressed="${d.budgetTier===o.k}" onclick="obPick('budgetTier','${o.k}')"><b>${o.t}</b><small>${o.s}</small></button>`).join("")}
     <label class="lbl" for="obCity">Home city</label><input id="obCity" class="ob-input" type="text" placeholder="e.g. Mumbai" value="${esc(d.homeCity)}" autocomplete="address-level2" oninput="obCity(this.value)">`;
   return `<div class="phone ob">
-    <div class="ob-top"><a class="logo" href="#/app/home"><i>✈️</i>Tinder For Travel</a><small>STEP ${s} / 4</small></div>
+    <div class="ob-top">${LOGO("#/app/home")}<small>STEP ${s} / 4</small></div>
     <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="${s}"><i style="width:${s*25}%"></i></div>
     <div class="ob-body"><h1 class="mega">${titles[s]}</h1><p class="ob-hint">${hints[s]}</p>${body}</div>
     <div class="ob-foot">
@@ -932,13 +1386,13 @@ const hdr = (back, title, right) => `<div class="plan-top"><a class="back-btn" h
 
 /* ---------- itinerary body (shared by Discover detail, swipe card, double-down, decided) ---------- */
 function itinBody(it){
-  return `${itinPhoto(it)}
-  <div class="ib"><p class="reg">${esc(it.region)} · ${itinKind(it)}</p><h1 class="mega">${esc(it.place)}</h1>
+  return `<div class="ihero">${itinPhoto(it)}<div class="ihero-t"><p class="reg">${esc(it.region)} · ${itinKind(it)}</p><h1>${esc(it.place)}</h1></div></div>
+  <div class="ib">
     <div class="tags">${it.ai ? `<span class="tag ai">AI</span>` : ""}${it.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>
     <div class="stats"><div><span>Per person</span><b>~${fmtINR(it.costPerPerson)}</b></div><div><span>Duration</span><b>${it.days} ${it.days===1?"day":"days"}</b></div></div>
     <p class="blurb">${esc(it.blurb)}</p>
     <h3 class="sub-h">Day by day</h3>
-    <ol class="plan">${it.plan.map(d=>`<li><span class="dn">DAY ${d.day}</span><b>${esc(d.title)}</b><ul>${d.stops.map(s=>`<li>${esc(s)}</li>`).join("")}</ul></li>`).join("")}</ol>
+    <ol class="plan">${it.plan.map(d=>`<li><span class="dn" data-n="${d.day}">DAY ${d.day}</span><b>${esc(d.title)}</b><ul>${d.stops.map(s=>`<li>${esc(s)}</li>`).join("")}</ul></li>`).join("")}</ol>
   </div>`;
 }
 
@@ -1052,11 +1506,11 @@ function viewPlan(){
   if(!pl) pl = loadPlan();
   const d = pl.data, s = pl.step;
   if(pl.view === "loading"){
-    return `<div class="phone ob"><div class="ob-top"><a class="logo" href="#/app/home"><i>✈️</i>Tinder For Travel</a></div><div class="bar"><i style="width:90%"></i></div>
+    return `<div class="phone ob"><div class="ob-top">${LOGO("#/app/home")}</div><div class="bar"><i style="width:90%"></i></div>
       <div class="ob-body"><h1 class="mega">Asking Echo</h1><p class="ob-hint">We don't have “${esc(d.destination)}” yet, so we're drawing up three ideas just for you. This takes a few seconds.</p><div class="bub bot typing" style="display:inline-flex"><i></i><i></i><i></i></div></div></div>`;
   }
   if(pl.view === "nomatch"){
-    return `<div class="phone ob"><div class="ob-top"><a class="logo" href="#/app/home"><i>✈️</i>Tinder For Travel</a></div><div class="bar"><i style="width:100%"></i></div>
+    return `<div class="phone ob"><div class="ob-top">${LOGO("#/app/home")}</div><div class="bar"><i style="width:100%"></i></div>
       <div class="ob-body"><h1 class="mega">We don't have that yet</h1>
       <p class="ob-hint">${pl.aiFailed ? "We tried to build some with AI but it didn't work out. " : ""}Nothing for “${esc(d.destination)}” in our itineraries so far. Try a state like Karnataka, or let us pick across India for you.</p></div>
       <div class="ob-foot"><button class="btn ghost" type="button" onclick="plChangeDest()">Change it</button><button class="btn dark" type="button" onclick="plNoDest()">No destination instead</button></div></div>`;
@@ -1087,7 +1541,7 @@ function viewPlan(){
     + (d.hasDestination ? `<label class="lbl" for="plDest">State or city</label><input id="plDest" class="ob-input" type="text" placeholder="e.g. Karnataka or Coorg" value="${esc(d.destination)}" oninput="plInput('destination',this.value)">` : "");
   const r = plCheck();
   return `<div class="phone ob">
-    <div class="ob-top"><a class="logo" href="#/app/home"><i>✈️</i>Tinder For Travel</a><small>STEP ${s} / 5</small></div>
+    <div class="ob-top">${LOGO("#/app/home")}<small>STEP ${s} / 5</small></div>
     <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="${s}"><i style="width:${s*20}%"></i></div>
     <div class="ob-body"><h1 class="mega">${titles[s]}</h1><div style="height:1.4rem"></div>${body}<small class="err" aria-live="polite" id="planErr" style="margin-top:1rem">${r.msgs.map(esc).join("<br>")}</small></div>
     <div class="ob-foot">${s > 1 ? `<button class="btn ghost" type="button" onclick="plBack()">Back</button>` : ""}
@@ -1097,21 +1551,40 @@ function viewPlan(){
 /* ---------- swipe screen ---------- */
 let swipeCtl = null;
 function swipedCount(t, key){ const m = t.swipes[key] || {}; return t.deckIds.filter(id => m[id]).length; }
+function tCard(it, cls, id){
+  const tags = it.tags.filter(t => !STYLE_KEYS.includes(t)).slice(0,3);
+  return `<article class="tcard ${cls}" ${id ? `id="${id}"` : 'aria-hidden="true"'}>
+    ${id ? `<span class="stamp like">LIKE</span><span class="stamp nope">NOPE</span>` : ""}
+    ${itinPhoto(it)}
+    <div class="tinfo"><h2>${esc(it.place)} <span>${it.days} ${it.days===1?"day":"days"}</span></h2>
+      <div class="tline">${PIN}${esc(it.region)} · ~${fmtINR(it.costPerPerson)} pp</div>
+      <p class="tblurb">${esc(it.blurb)}</p>
+      <div class="ttags">${it.ai ? `<span class="tag ai">AI</span>` : ""}${tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div></div>
+    ${id ? `<button class="tinfo-btn" type="button" aria-label="More about ${esc(it.place)}" onclick="event.stopPropagation();swInfo(${it.id})">i</button>` : ""}
+  </article>`;
+}
+function swInfo(id){ const it = itinById(id); if(it) openSheet(`<div class="sheet-itin">${itinBody(it)}</div><div class="stack-btns"><button class="btn ghost" type="button" onclick="closeModal()">Back to the deck</button></div>`, it.place); }
+const SW_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg>';
+const SW_HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21.2s-7.6-4.7-9.7-9.4C.8 8.4 3 4.4 7 4.4c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 4 0 6.2 4 4.7 7.4-2.1 4.7-9.7 9.4-9.7 9.4z"/></svg>';
+const SW_INFO = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 11v6M12 7.2v.1" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function viewSwipe(tid){
   const t = getTrip(tid), key = viewerKey(t), n = t.deckIds.length, mine = t.swipes[key] || {};
   const idx = t.deckIds.findIndex(id => !mine[id]);
   const back = currentUser() ? "#/app/home" : "#/";
   if(idx < 0) return viewLiked(t, key, back);
   const it = itinById(t.deckIds[idx]);
+  const nextId = t.deckIds.slice(idx + 1).find(id => !mine[id]), nx = nextId != null ? itinById(nextId) : null;
   swipeCtl = {tid, key, itinId:it.id, busy:false};
-  return `<div class="phone sw">${hdr(back, "Swipe", `<span class="sw-prog">${idx+1} / ${n}</span>`)}
+  return `<div class="phone sw">${hdr(back, LOGO("#/app/home"), `<span class="sw-prog">${idx+1} / ${n}</span>`)}
     <div class="bar"><i style="width:${idx/n*100}%"></i></div>
-    <div class="deck"><article class="swipe-card" id="swCard"><span class="stamp like">LIKE</span><span class="stamp nope">NOPE</span>${itinBody(it)}</article></div>
-    <div class="sw-foot"><button class="sw-btn no" type="button" onclick="swipeBtn('L')" aria-label="Pass">✕</button><button class="sw-btn yes" type="button" onclick="swipeBtn('R')" aria-label="Like">♥</button></div></div>`;
+    <div class="deck"><div class="tstack">${nx ? tCard(nx, "next") : ""}${tCard(it, "swipe-card", "swCard")}</div></div>
+    <div class="sw-foot"><button class="sw-btn no" type="button" onclick="swipeBtn('L')" aria-label="Pass">${SW_X}</button><button class="sw-btn inf" type="button" onclick="swInfo(${it.id})" aria-label="Details">${SW_INFO}</button><button class="sw-btn yes" type="button" onclick="swipeBtn('R')" aria-label="Like">${SW_HEART}</button></div></div>`;
 }
 function setCard(c, dx, anim){
   c.classList.toggle("anim", !!anim);
   c.style.transform = dx ? `translateX(${dx}px) rotate(${dx/18}deg)` : "";
+  const nx = c.parentNode && c.parentNode.querySelector(".tcard.next");
+  if(nx){ const k = Math.min(1, Math.abs(dx)/160); nx.style.transition = anim ? "transform .22s ease-out, filter .22s" : "none"; nx.style.transform = `scale(${.94 + .06*k}) translateY(${14 - 14*k}px)`; nx.style.filter = `brightness(${.82 + .18*k})`; }
   const o = Math.min(1, Math.abs(dx)/100);
   c.querySelector(".stamp.like").style.opacity = dx > 0 ? o : 0;
   c.querySelector(".stamp.nope").style.opacity = dx < 0 ? o : 0;
@@ -1119,7 +1592,7 @@ function setCard(c, dx, anim){
 function afterSwipe(){
   const c = document.getElementById("swCard"); if(!c) return;
   let sx = 0, sy = 0, dx = 0, down = false, drag = false, pid = null;
-  c.addEventListener("pointerdown", e => { if(e.button > 0 || (swipeCtl && swipeCtl.busy)) return; down = true; drag = false; sx = e.clientX; sy = e.clientY; dx = 0; pid = e.pointerId; });
+  c.addEventListener("pointerdown", e => { if(e.button > 0 || (swipeCtl && swipeCtl.busy) || e.target.closest("button")) return; down = true; drag = false; sx = e.clientX; sy = e.clientY; dx = 0; pid = e.pointerId; });
   c.addEventListener("pointermove", e => {
     if(!down) return;
     const mx = e.clientX - sx, my = e.clientY - sy;
@@ -1127,7 +1600,7 @@ function afterSwipe(){
     dx = mx; setCard(c, dx);
   });
   const end = () => {
-    if(!down) return; down = false; if(!drag) return;
+    if(!down) return; down = false; if(!drag){ if(swipeCtl) swInfo(swipeCtl.itinId); return; }
     c.classList.remove("dragging");
     if(Math.abs(dx) > 110) flyOut(dx > 0 ? "R" : "L"); else setCard(c, 0, true);
   };
@@ -1136,7 +1609,8 @@ function afterSwipe(){
 function flyOut(dir){
   if(!swipeCtl || swipeCtl.busy) return; swipeCtl.busy = true;
   const c = document.getElementById("swCard"), s = dir === "R" ? 1 : -1;
-  if(c){ c.classList.add("anim"); c.style.transform = `translateX(${s*700}px) rotate(${s*28}deg)`; c.querySelector(".stamp." + (s>0?"like":"nope")).style.opacity = 1; }
+  if(c){ c.classList.add("anim"); c.style.transform = `translateX(${s*700}px) rotate(${s*28}deg)`; c.querySelector(".stamp." + (s>0?"like":"nope")).style.opacity = 1;
+    const nx = c.parentNode && c.parentNode.querySelector(".tcard.next"); if(nx){ nx.style.transition = "transform .22s ease-out, filter .22s"; nx.style.transform = "none"; nx.style.filter = "none"; } }
   setTimeout(() => commitSwipe(dir), c ? 220 : 0);
 }
 function swipeBtn(dir){ flyOut(dir); }
@@ -1191,7 +1665,7 @@ function pickTrip(tid, iid){
 function joinLink(code){ return location.origin + location.pathname + "#/join/" + code; }
 function viewShare(tid){
   const t = getTrip(tid), g = getGroups()[t.groupCode] || {members:[]}, link = joinLink(t.groupCode);
-  const wa = "https://wa.me/?text=" + encodeURIComponent("Join my trip on Tinder For Travel and swipe with me: " + link);
+  const wa = "https://wa.me/?text=" + encodeURIComponent("Join my trip on TOURLY and swipe with me: " + link);
   return `<div class="phone">${hdr("#/app/home","Invite")}<main class="screen">
     <h1 class="mega">Bring your crew</h1><p class="ob-hint">Send the link or share the code. Everyone swipes the same deck.</p>
     <div class="lbl" style="margin:0">Trip code</div><div class="codebig">${esc(t.groupCode)}</div>
@@ -1766,7 +2240,7 @@ function afterDashboard(){
 /* ---------- Email itinerary (decided trip) ---------- */
 function emailText(t, it){
   const b = budgetInfo(t);
-  return `Our trip: ${it.place}, ${it.region}\n${fmtDate(t.startDate)} to ${fmtDate(addDays(t.startDate, Math.max(it.days, 1) - 1))} · ${t.travellers} traveller${t.travellers === 1 ? "" : "s"}\nEstimated ${fmtINR(it.costPerPerson * t.travellers)} · budget ${fmtINR(t.budget)}\n\n${it.blurb}\n\n${it.plan.map(d => `DAY ${d.day}: ${d.title}\n${d.stops.map(s => "  - " + s).join("\n")}`).join("\n\n")}\n\nPlanned with Tinder For Travel`;
+  return `Our trip: ${it.place}, ${it.region}\n${fmtDate(t.startDate)} to ${fmtDate(addDays(t.startDate, Math.max(it.days, 1) - 1))} · ${t.travellers} traveller${t.travellers === 1 ? "" : "s"}\nEstimated ${fmtINR(it.costPerPerson * t.travellers)} · budget ${fmtINR(t.budget)}\n\n${it.blurb}\n\n${it.plan.map(d => `DAY ${d.day}: ${d.title}\n${d.stops.map(s => "  - " + s).join("\n")}`).join("\n\n")}\n\nPlanned with TOURLY`;
 }
 function openEmail(tid){
   const t = getTrip(tid), it = t && itinById(t.selectedItineraryId); if(!it) return;
@@ -1879,7 +2353,7 @@ function pruneOrphans(){
 
 /* ---------- error screen ---------- */
 function errorScreen(){
-  return `<div class="phone ob"><div class="ob-top"><a class="logo" href="#/"><i>✈️</i>Tinder For Travel</a></div><div class="bar"><i style="width:100%"></i></div>
+  return `<div class="phone ob"><div class="ob-top">${LOGO("#/")}</div><div class="bar"><i style="width:100%"></i></div>
     <div class="ob-body"><h1 class="mega">Something went wrong</h1><p class="ob-hint">That page hit a snag. Try again, or head home. If it keeps happening, your saved data may be damaged and you can reset it.</p></div>
     <div class="ob-foot" style="flex-wrap:wrap"><button class="btn dark" type="button" onclick="render()">Try again</button><a class="btn ghost" href="#/" style="text-align:center">Go home</a>
       <button class="btn ghost" type="button" style="flex:1 1 100%" onclick="resetData(this)">Reset app data</button></div></div>`;
@@ -2211,7 +2685,7 @@ async function joinLookup(code){
 }
 function afterJoin(raw){ const code = raw.toUpperCase(); if(!getGroups()[code] && sbConfig() && !joinCache[code]) joinLookup(code); else paintBanner(); }
 function joinRetry(code){ delete joinCache[code]; cloudState = "unknown"; render(); }
-const joinShell = (code, body, foot) => `<div class="phone ob"><div class="ob-top"><a class="logo" href="#/"><i>✈️</i>Tinder For Travel</a>${code ? `<small>${esc(code)}</small>` : ""}</div><div class="bar"><i style="width:${foot ? 100 : 40}%"></i></div>
+const joinShell = (code, body, foot) => `<div class="phone ob"><div class="ob-top">${LOGO("#/")}${code ? `<small>${esc(code)}</small>` : ""}</div><div class="bar"><i style="width:${foot ? 100 : 40}%"></i></div>
   <div class="ob-body">${body}<div id="cloudBanner" style="margin-top:1rem">${cloudBannerHtml()}</div></div>${foot ? `<div class="ob-foot">${foot}</div>` : ""}</div>`;
 function viewJoin(raw){
   const code = raw.toUpperCase(), local = getGroups()[code], cache = joinCache[code];
@@ -2225,7 +2699,7 @@ function viewJoin(raw){
     leaderName = cache.group.leader_name;
   } else return joinShell(code, `<h1 class="mega">Can't reach the group</h1><p class="ob-hint">We couldn't connect to the server. Check your connection and reload the page.</p>`, `<a class="btn dark" href="#/" style="text-align:center">Back to home</a>`);
   return `<form class="phone ob" onsubmit="return doJoin(event,'${code}')" novalidate>
-    <div class="ob-top"><a class="logo" href="#/"><i>✈️</i>Tinder For Travel</a><small>${esc(code)}</small></div><div class="bar"><i style="width:30%"></i></div>
+    <div class="ob-top">${LOGO("#/")}<small>${esc(code)}</small></div><div class="bar"><i style="width:30%"></i></div>
     <div class="ob-body"><h1 class="mega">Join ${esc(leaderName ? leaderName : "the")}'s trip</h1><p class="ob-hint">No account needed. Pick a name your friends will recognise.</p>
       <label class="lbl" for="joinName" style="margin-top:0">Your display name</label><input id="joinName" name="name" class="ob-input" type="text" maxlength="30" placeholder="e.g. Meera" autocomplete="nickname"><small class="err" aria-live="polite" id="joinErr" style="margin-top:.6rem"></small>
       <div id="cloudBanner" style="margin-top:1rem">${cloudBannerHtml()}</div></div>
@@ -2387,6 +2861,7 @@ const ROUTES = {
   "/":              {view:viewLanding,   app:false},
   "/login":         {view:viewLogin,     app:false},
   "/signup":        {view:viewSignup,    app:false},
+  "/credits":       {view:viewCredits,   app:false},
   "/app/home":      {view:viewHome,      app:true},
   "/plan":          {view:viewPlan,      app:true},
   "/onboarding":    {view:viewOnboarding,app:true},
@@ -2430,6 +2905,7 @@ function render(){
   try{ html = hit.route.view(...hit.params); }catch(e){ console.error(e); html = errorScreen(); failed = true; }
   rootEl.innerHTML = html;
   window.scrollTo(0,0);
+  if(!failed && path.startsWith("/app/") && welcomePending()) playWelcome();
   if(!failed && hit.route.after){ try{ hit.route.after(...hit.params); }catch(e){ console.error(e); } }
   if(keep){ const el = keep.id ? document.getElementById(keep.id) : rootEl.querySelectorAll("[aria-pressed]")[keep.idx]; if(el) el.focus({preventScroll:true}); }
   else if(!same) rootEl.focus({preventScroll:true});

@@ -610,3 +610,11 @@ body.scrolled .topbar,body.scrolled .plan-top{border-bottom-color:var(--line)!im
   .in-app img{opacity:1!important}
   .dk,.se-prints figure,.in-app .bub,.in-app .modal{transition:none!important;animation:none!important}
 }
+
+/* "Find your persona" prompt (Discover hero, dashboard) */
+.dx-persona{display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:center;margin-top:24px;max-width:460px;padding:14px 18px;border:1px solid var(--line-2);border-radius:var(--r);background:var(--surface);color:var(--ink);transition:border-color .15s}
+.dx-persona:hover{border-color:var(--ink)}
+.dx-persona b{font:600 16px/1.3 var(--font)}
+.dx-persona span{grid-column:1;font:400 14px/1.4 var(--font);color:var(--muted)}
+.dx-persona i{grid-column:2;grid-row:1/3;font-style:normal;font-size:18px;color:var(--accent);transition:transform .2s var(--ease)}
+.dx-persona:hover i{transform:translateX(3px)}

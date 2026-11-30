@@ -1112,6 +1112,7 @@ function itinPhoto(it, cls){
 function placeTrips(place){ return ITINERARIES.filter(i => i.place === place && (!i.pro || isPro() || i.pro)); }
 function uniqueByPlace(list){ const seen = new Set(); return list.filter(i => !seen.has(i.place) && seen.add(i.place)); }
 function variantLabel(it){
+  if(it.vlabel) return it.vlabel;
   const slug = it.place.toLowerCase().replace(/[^a-z0-9]+/g, "-"), f = (it.image || "").split("/").pop().replace(/\.\w+$/, "");
   const rest = f.startsWith(slug + "-") ? f.slice(slug.length + 1).replace(/-/g, " ") : "";
   return rest ? rest.charAt(0).toUpperCase() + rest.slice(1) : `${it.days}-day trip`;
@@ -1151,6 +1152,7 @@ function viewHome(){
         <h1>Swipe your way to the next trip.</h1>
         <p>Tell us who's going, when, and what you can spend. We deal a deck of trips that fit. Swipe right on the ones you'd go on; we'll find the match.</p>
         <div class="dx-hero-a"><a class="btn" href="#/plan" onclick="freshPlan()">Start a deck</a><a class="btn ghost" href="#/app/echo">Ask Echo</a></div>
+        ${prof ? "" : `<a class="dx-persona" href="#/onboarding"><b>Find your persona</b><span>Four quick questions, and every place below gets ordered for you.</span><i>→</i></a>`}
       </div>
       <div class="dx-stack" id="dxStack" aria-label="Sample trips">${deck.map((it, k) => `<figure class="dk" data-k="${k}" data-id="${it.id}"><img src="${esc(it.image)}" alt="" draggable="false" decoding="async"${k ? ' loading="lazy"' : ' fetchpriority="high"'}><figcaption><b>${esc(it.place)}</b><span>${esc(it.region)} · ${it.days} days · ${fmtK(it.costPerPerson)}</span></figcaption></figure>`).join("")}
         <div class="dk-hint" aria-hidden="true"><span>Drag right to start a deck</span></div></div>
@@ -1225,7 +1227,6 @@ function guard(path){
   if((m = path.match(/^\/trip\/(\w+)\/(\w+)/))){      // owner (session) or joined member only
     const t = getTrip(m[1]), k = t && viewerKey(t);
     if(!k) return u ? "/app/home" : "/login";
-    if(k === "leader" && !p) return "/onboarding";
     if(m[2] === "share" && (k !== "leader" || t.mode !== "group")) return t.mode === "group" ? `/trip/${t.id}/results` : `/trip/${t.id}/swipe`;
     if(m[2] === "results" && t.mode !== "group") return `/trip/${t.id}/swipe`;
     return null;
@@ -1233,9 +1234,8 @@ function guard(path){
   const isApp = path.startsWith("/app/") || path === "/plan" || path.startsWith("/itinerary/");
   if(isApp || path === "/onboarding"){
     if(!u) return "/login";
-    if(!p && path !== "/onboarding") return "/onboarding";
   }
-  if((path === "/login" || path === "/signup") && u) return p ? "/app/home" : "/onboarding";
+  if((path === "/login" || path === "/signup") && u) return "/app/home";
   return null;
 }
 
@@ -1278,7 +1278,7 @@ async function doSignup(e){
     }
     primeWelcome();
     await afterAuth(data.session.user);
-    go("/onboarding"); toast("Welcome, " + name.split(/\s+/)[0] + "!");
+    go("/app/home"); toast("Welcome, " + name.split(/\s+/)[0] + "!");
   }catch(err){ setErr(f,"form","Couldn't reach the server. Try again."); btn.disabled = false; }
   return false;
 }
@@ -1298,7 +1298,7 @@ async function doLogin(e){
       btn.disabled = false; return false;
     }
     await afterAuth(data.user);
-    go(getProfile(data.user.id) ? "/app/home" : "/onboarding");
+    go("/app/home");
   }catch(err){ setErr(f,"form","Couldn't reach the server. Try again."); btn.disabled = false; }
   return false;
 }
@@ -1321,7 +1321,7 @@ function topbarUser(){
     <div class="menu" id="avMenu" hidden>
       <div class="m-id"><b>${esc(u.name)}</b>${esc(u.email)}</div>
       <a href="#/app/pro">${isPro() ? "👑 TOURLY Pro · active" : "👑 Get TOURLY Pro"}</a>
-      <a href="#/onboarding" onclick="retake(event)">Retake persona</a>
+      <a href="#/onboarding" onclick="retake(event)">${p ? "Retake persona quiz" : "Find your persona"}</a>
       <button type="button" onclick="openSettings()">Settings</button>
       <button type="button" onclick="logout()">Log out</button>
     </div></div>`;
@@ -1336,7 +1336,8 @@ document.addEventListener("click", () => { const m = document.getElementById("av
 document.addEventListener("keydown", e => { if(e.key === "Escape"){ const m = document.getElementById("avMenu"); if(m) m.hidden = true; } });
 function retake(e){
   e.preventDefault();
-  const u = currentUser(), p = u && getProfile(u.id); if(!p) return;
+  const u = currentUser(), p = u && getProfile(u.id);
+  if(!p){ ob = null; go("/onboarding"); return; }
   lsSet(LS.draft, {userId:u.id, step:1, data:{travelStyle:p.travelStyle, pace:p.pace, interests:[...p.interests], budgetTier:p.budgetTier, homeCity:p.homeCity}});
   ob = null; go("/onboarding");
 }
@@ -1431,7 +1432,7 @@ function viewOnboarding(){
   if(s === 4) body = `<span class="lbl" style="margin-top:0">Budget</span>${OB_BUDGETS.map(o => `<button type="button" class="opt-row" aria-pressed="${d.budgetTier===o.k}" onclick="obPick('budgetTier','${o.k}')"><b>${o.t}</b><small>${o.s}</small></button>`).join("")}
     <label class="lbl" for="obCity">Home city</label><input id="obCity" class="ob-input" type="text" placeholder="e.g. Mumbai" value="${esc(d.homeCity)}" autocomplete="address-level2" oninput="obCity(this.value)">`;
   return `<div class="phone ob">
-    <div class="ob-top">${LOGO("#/app/home")}<small>STEP ${s} / 4</small></div>
+    <div class="ob-top">${LOGO("#/app/home")}<small>Step ${s} of 4 · <a href="#/app/home" onclick="lsDel(LS.draft)" style="text-decoration:underline">Not now</a></small></div>
     <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="${s}"><i style="width:${s*25}%"></i></div>
     <div class="ob-body"><h1 class="mega">${titles[s]}</h1><p class="ob-hint">${hints[s]}</p>${body}</div>
     <div class="ob-foot">
@@ -1569,7 +1570,7 @@ function plCheck(){
     if(d.budget === "") ok = false; else if(!(b > 0)){ ok = false; msgs.push("Budget must be more than 0"); }
     if(d.travellers === "") ok = false; else if(!Number.isInteger(n) || n < 1){ ok = false; msgs.push("At least 1 traveller"); }
   }
-  if(s === 4){ const p = d.persona; if(p && (!p.travelStyle || !p.pace || p.interests.length < 1)){ ok = false; msgs.push("Pick a style, a pace and at least one interest"); } if(!p && !getProfile(currentUser().id)) ok = false; }
+  if(s === 4){ const p = d.persona; if(p && (!p.travelStyle || !p.pace || p.interests.length < 1)){ ok = false; if(p.travelStyle || p.pace || p.interests.length) msgs.push("Pick a style, a pace and at least one interest"); } if(!p && !getProfile(currentUser().id)) ok = false; }
   if(s === 5){ if(d.hasDestination === null) ok = false; else if(d.hasDestination && !d.destination.trim()){ ok = false; msgs.push("Enter a state or city"); } }
   return {ok, msgs};
 }
@@ -1582,7 +1583,8 @@ function plSet(k, v){ pl.data[k] = v; plRefresh(); }
 function plInput(k, v){ pl.data[k] = v; savePlanDraft(); plPaint(); }
 function plBack(){ if(pl.step > 1){ pl.step--; savePlanDraft(); render(); } }
 function plNext(){ if(!plCheck().ok) return; if(pl.step < 5){ pl.step++; savePlanDraft(); render(); } else finishPlan(); }
-function effPersona(){ return pl.data.persona || getProfile(currentUser().id); }
+const NEUTRAL_PERSONA = {travelStyle:"culture", pace:"balanced", interests:[]};
+function effPersona(){ return pl.data.persona || getProfile(currentUser().id) || NEUTRAL_PERSONA; }
 function plPersonaCustom(){ const p = getProfile(currentUser().id); pl.data.persona = {travelStyle:p.travelStyle, pace:p.pace, interests:[...p.interests]}; plRefresh(); }
 function plPersonaReset(){ pl.data.persona = null; plRefresh(); }
 function plPersona(k, v){ pl.data.persona[k] = v; plRefresh(); }
@@ -1601,39 +1603,85 @@ function destMatch(it, dest){
   const q = normTxt(dest); if(q.length < 3) return false;
   return [it.place, it.region, ...(placeInfo(it)?.aka || [])].some(f => { const n = normTxt(f); return n.length > 2 && (n.includes(q) || q.includes(n)); });
 }
+/* budget: a trip fits when its cost for the whole group is within the total budget */
+const tripCost = (it, d) => it.costPerPerson * Math.max(1, Number(d.travellers) || 1);
+const fitsBudget = (it, d) => !(Number(d.budget) > 0) || tripCost(it, d) <= Number(d.budget);
+
+/* other ways to do a place: built from its guide, sized to the trip length the user asked for.
+   Backpacker = hostels, buses, street food; Comfort = private car, nicer stays, slower days. */
+const VARIANTS = {
+  backpacker:{label:"Backpacker", factor:.6, tag:"budget", blurb:p => `${p} on a shoestring: hostels and homestays, local buses and shared jeeps, and the best street food in town.`,
+    open:p => `Local bus or shared jeep into ${p}`, stay:"Check in to a hostel or homestay", eat:e => `Street-side: ${e}`, close:"Free evening walk and chai with the locals"},
+  comfort:{label:"Comfort", factor:1.6, tag:"comfort", blurb:p => `${p} at an easy pace: a private car, a boutique stay and long lunches, with the highlights done before the crowds.`,
+    open:p => `Private transfer to ${p}`, stay:"Check in to a boutique stay", eat:e => `Sit-down meal: ${e}`, close:"Sunset dinner with a view"},
+  classic:{label:"Classic", factor:1, tag:"", blurb:p => `The essential ${p}: every big sight, the food it's known for, and enough slack to wander.`,
+    open:p => `Arrive in ${p}`, stay:"Check in and settle", eat:e => `Lunch: ${e}`, close:"Evening stroll"}
+};
+function makeVariant(base, kind, days, pace){
+  const V = VARIANTS[kind], g = PLACES[base.place] || {}, perDay = Math.max(1, Number(base.costPerPerson) / Math.max(1, base.days));
+  const seenK = new Set(), all = [...(g.see || []), ...base.plan.flatMap(x => x.stops)].filter(x => {   // drop near-duplicates ("Hadimba Temple" / "Hadimba Devi Temple")
+    const w = normTxt(x).split(" ").find(t => t.length > 3) || normTxt(x); if(seenK.has(w)) return false; seenK.add(w); return true; }), eats = g.eat || [];
+  const off = kind === "backpacker" ? 1 : kind === "comfort" ? 2 : 0, sights = [...all.slice(off), ...all.slice(0, off)];
+  const per = pace === "slow" ? 2 : pace === "packed" ? 4 : 3, plan = [];
+  let si = 0, ei = kind === "backpacker" ? 0 : Math.min(1, Math.max(0, eats.length - 1));
+  for(let dn = 1; dn <= days; dn++){
+    const stops = [];
+    if(dn === 1){ stops.push(V.open(base.place), V.stay); }
+    const n = dn === 1 ? Math.max(1, per - 1) : per;
+    for(let k = 0; k < n && si < sights.length; k++) stops.push(sights[si++]);
+    if(si >= sights.length && stops.length < 2) stops.push(kind === "comfort" ? "Slow morning, spa or a long brunch" : "Free day to wander and revisit favourites");
+    if(eats.length){ stops.push(V.eat(eats[ei % eats.length])); ei++; }
+    stops.push(dn === days && days > 1 ? "Pack up and head home" : V.close);
+    const first = stops.find(x => !x.startsWith("Arrive") && !x.startsWith("Local bus") && !x.startsWith("Private") && !x.startsWith("Check in")) || base.place;
+    plan.push({day:dn, title:dn === 1 ? `Arrival, then ${first}` : first, stops:[...new Set(stops)]});
+  }
+  const tags = [...new Set([...base.tags, V.tag].filter(Boolean))];
+  return {id:2000000 + Math.floor(Math.random() * 7000000), place:base.place, region:base.region, tags, days, costPerPerson:Math.round(perDay * days * V.factor / 100) * 100,
+    image:base.image, emoji:base.emoji, bg:base.bg, blurb:V.blurb(base.place), plan, vlabel:V.label};
+}
+
+/* deck building — returns {ids, extra} (extra = generated variants to store on the trip), or {over:cheapest} when nothing fits the budget */
 function buildDeck(d, persona, days){
   const ALL = ITINERARIES.filter(it => !it.pro || isPro());   // Hidden India trips join the deck for Pro members
   const sc = new Map(ALL.map(it => [it.id, scoreItin(it, persona)]));
   if(d.hasDestination){
-    const pool = ALL.filter(it => destMatch(it, d.destination));
-    if(!pool.length) return null;
-    const rank = it => sc.get(it.id) - 0.5 * Math.abs(it.days - days);   // prefer trips close to the requested length
-    pool.sort((a,b) => rank(b) - rank(a) || a.id - b.id);
-    pool.splice(0, pool.length, ...uniqueByPlace(pool));   // one card per place: the variant that fits best
-    if(pool.length < 6){   // top up with the same state, then the same kind of place
-      const regs = new Set(pool.map(i => i.region)), ths = new Set(pool.map(itinTheme));
-      const more = ALL.filter(it => !pool.includes(it) && (regs.has(it.region) || ths.has(itinTheme(it))))
-        .sort((a,b) => (regs.has(b.region) - regs.has(a.region)) || rank(b) - rank(a) || a.id - b.id);
-      const places = new Set(pool.map(i => i.place));
-      for(const it of more){ if(pool.length >= 6) break; if(!places.has(it.place)){ places.add(it.place); pool.push(it); } }
+    const matched = ALL.filter(it => destMatch(it, d.destination));
+    if(!matched.length) return null;
+    const rank = it => (sc.get(it.id) || 0) - 0.5 * Math.abs(it.days - days);
+    matched.sort((a,b) => rank(b) - rank(a) || a.id - b.id);
+    // every real itinerary for the place(s), plus generated ways to do it so there are always 2–3 options per place
+    const places = [...new Set(matched.map(i => i.place))], deck = [], extra = [];
+    for(const place of places){
+      const real = matched.filter(i => i.place === place), base = real[0];
+      // real trips first, then generated ways; keep the ones within budget
+      const want = places.length === 1 ? 3 : 2;
+      const cands = [...real, ...["backpacker", "comfort", "classic"].map(k => makeVariant(base, k, days, persona.pace))];
+      for(const o of cands.filter(o => fitsBudget(o, d)).slice(0, want)){ deck.push(o); if(o.vlabel) extra.push(o); }
     }
-    return pool.slice(0,10).map(i => i.id);
+    if(!deck.length){
+      const cheapest = Math.min(...matched.map(i => makeVariant(i, "backpacker", days, persona.pace).costPerPerson));
+      return {over:cheapest * Math.max(1, Number(d.travellers) || 1)};
+    }
+    return {ids:deck.slice(0, 12).map(i => i.id), extra};
   }
-  const sorted = uniqueByPlace([...ALL].sort((a,b) => sc.get(b.id) - sc.get(a.id) || a.id - b.id));
+  const fit = ALL.filter(it => fitsBudget(it, d));
+  if(!fit.length) return {over:Math.min(...ALL.map(it => tripCost(it, d)))};
+  const sorted = uniqueByPlace([...fit].sort((a,b) => sc.get(b.id) - sc.get(a.id) || a.id - b.id));
   const picked = [], seen = new Set();
   for(const it of sorted) if(!seen.has(it.region)){ seen.add(it.region); picked.push(it); }   // one per region first
   for(const it of sorted){ if(picked.length >= 15) break; if(!picked.includes(it)) picked.push(it); }
   picked.sort((a,b) => sc.get(b.id) - sc.get(a.id) || a.id - b.id);
-  return picked.slice(0,15).map(i => i.id);
+  return {ids:picked.slice(0,15).map(i => i.id), extra:[]};
 }
 function finishPlan(){
   const d = pl.data, persona = effPersona();
-  const deckIds = buildDeck(d, persona, Number(d.days));
-  if(!deckIds && d.hasDestination && !isPro() && ITINERARIES.some(it => it.pro && destMatch(it, d.destination))){ pl.view = "pro"; render(); return; }
-  if(!deckIds){ if(aiKey() && d.hasDestination){ aiPlan(); return; } pl.view = "nomatch"; render(); return; }
-  createTrip(deckIds, null);
+  const deck = buildDeck(d, persona, Number(d.days));
+  if(!deck && d.hasDestination && !isPro() && ITINERARIES.some(it => it.pro && destMatch(it, d.destination))){ pl.view = "pro"; render(); return; }
+  if(!deck){ if(aiKey() && d.hasDestination){ aiPlan(); return; } pl.view = "nomatch"; render(); return; }
+  if(deck.over){ pl.view = "over"; pl.cheapest = deck.over; render(); return; }
+  createTrip(deck.ids, null, deck.extra);
 }
-function createTrip(deckIds, ai){
+function createTrip(deckIds, ai, extra){
   const u = currentUser(), d = pl.data;
   const t = {id:"t_" + rid(8), ownerId:u.id, mode:d.mode, hasDestination:!!d.hasDestination, destination:d.hasDestination ? d.destination.trim() : "",
     startDate:d.startDate, days:Number(d.days), budget:Number(d.budget), travellers:Number(d.travellers), deckIds, swipes:{},
@@ -1643,10 +1691,12 @@ function createTrip(deckIds, ai){
     saveGroup(t.groupCode, {tripId:t.id, members:[{id:u.id, name:u.name, isLeader:true}]});
   }
   if(ai) t.aiItineraries = ai;   // AI-generated itineraries are stored on the trip only
+  if(extra && extra.length) t.deckItineraries = extra;   // generated ways to do a place live on their trip too
   saveTrip(t); lsDel(LS2.plan); pl = null;
   go(`/trip/${t.id}/swipe`); if(ai) toast("Echo drew up 3 ideas for you");
 }
 function plNoDest(){ pl.data.hasDestination = false; pl.data.destination = ""; pl.view = "step"; finishPlan(); }
+function plChangeBudget(){ pl.view = "step"; pl.step = 3; savePlanDraft(); render(); }
 function plChangeDest(){ pl.view = "step"; pl.step = 5; savePlanDraft(); render(); }
 
 function viewPlan(){
@@ -1664,6 +1714,13 @@ function viewPlan(){
       <div class="ihero" style="border-radius:22px;overflow:hidden;margin-top:1rem">${itinPhoto(hit)}</div></div>
       <div class="ob-foot"><button class="btn ghost" type="button" onclick="plNoDest()">Pick for me</button><button class="btn gold" type="button" onclick="openCheckout('year')">Unlock with Pro</button></div></div>`;
   }
+  if(pl.view === "over"){
+    const n = Math.max(1, Number(d.travellers) || 1);
+    return `<div class="phone ob"><div class="ob-top">${LOGO("#/app/home")}</div><div class="bar"><i style="width:100%"></i></div>
+      <div class="ob-body"><h1 class="mega">Nothing fits ${fmtINR(Number(d.budget))} yet</h1>
+      <p class="ob-hint">Every ${d.hasDestination ? `trip to “${esc(d.destination)}”` : "trip we have"} costs more than your budget for ${n} ${n === 1 ? "traveller" : "travellers"}. The cheapest comes to about ${fmtINR(pl.cheapest)}. Raise the budget${d.hasDestination ? ", or try another place" : ""} and we'll deal a deck that fits.</p></div>
+      <div class="ob-foot">${d.hasDestination ? `<button class="btn ghost" type="button" onclick="plChangeDest()">Change place</button>` : ""}<button class="btn dark" type="button" onclick="plChangeBudget()">Change budget</button></div></div>`;
+  }
   if(pl.view === "nomatch"){
     return `<div class="phone ob"><div class="ob-top">${LOGO("#/app/home")}</div><div class="bar"><i style="width:100%"></i></div>
       <div class="ob-body"><h1 class="mega">We don't have that yet</h1>
@@ -1679,6 +1736,8 @@ function viewPlan(){
   if(s === 3) body = `<label class="lbl" style="margin-top:0" for="plBud">Total budget (₹)</label><input id="plBud" class="plain-in" type="number" min="1" step="500" inputmode="numeric" placeholder="e.g. 40000" value="${esc(d.budget)}" oninput="plInput('budget',this.value)">
     <label class="lbl" for="plTrav">Travellers</label><input id="plTrav" class="plain-in" type="number" min="1" step="1" inputmode="numeric" value="${esc(d.travellers)}" oninput="plInput('travellers',this.value)">`;
   if(s === 4){
+    const saved = getProfile(currentUser().id);
+    if(!d.persona && !saved){ d.persona = {travelStyle:"", pace:"", interests:[]}; savePlanDraft(); }
     const p = effPersona();
     if(!d.persona){
       body = `<div class="pcard"><div class="lbl" style="margin-top:0">Your saved persona</div><div class="mega">${esc(personaFor(p.travelStyle,p.pace))}</div>
@@ -1688,7 +1747,7 @@ function viewPlan(){
       body = `<span class="lbl" style="margin-top:0">Style</span><div class="ichips">${OB_STYLES.map(o=>`<button type="button" class="ichip" aria-pressed="${p.travelStyle===o.k}" onclick="plPersona('travelStyle','${o.k}')">${o.t}</button>`).join("")}</div>
         <span class="lbl">Pace</span><div class="ichips">${OB_PACES.map(o=>`<button type="button" class="ichip" aria-pressed="${p.pace===o.k}" onclick="plPersona('pace','${o.k}')">${o.t}</button>`).join("")}</div>
         <span class="lbl">Interests</span><div class="ichips">${OB_INTERESTS.map(i=>`<button type="button" class="ichip" aria-pressed="${p.interests.includes(i)}" onclick="plInterest('${i}')">${i}</button>`).join("")}</div>
-        <p style="margin-top:1.2rem"><button class="btn ghost" type="button" onclick="plPersonaReset()">Use my saved persona</button></p>`;
+        ${saved ? `<p style="margin-top:1.2rem"><button class="btn ghost" type="button" onclick="plPersonaReset()">Use my saved persona</button></p>` : `<p class="note" style="margin-top:1.2rem">Just for this trip. <a href="#/onboarding" style="text-decoration:underline">Find your persona</a> to save it for every deck.</p>`}`;
     }
   }
   if(s === 5) body = [[true,"Yes","I know where I want to go."],[false,"No","Surprise me across India."]].map(([k,t,sub]) =>
@@ -1696,7 +1755,7 @@ function viewPlan(){
     + (d.hasDestination ? `<label class="lbl" for="plDest">State or city</label><input id="plDest" class="ob-input" type="text" placeholder="e.g. Karnataka or Coorg" value="${esc(d.destination)}" oninput="plInput('destination',this.value)">` : "");
   const r = plCheck();
   return `<div class="phone ob">
-    <div class="ob-top">${LOGO("#/app/home")}<small>STEP ${s} / 5</small></div>
+    <div class="ob-top">${LOGO("#/app/home")}<small>Step ${s} of 5</small></div>
     <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="${s}"><i style="width:${s*20}%"></i></div>
     <div class="ob-body"><h1 class="mega">${titles[s]}</h1><div style="height:1.4rem"></div>${body}<small class="err" aria-live="polite" id="planErr" style="margin-top:1rem">${r.msgs.map(esc).join("<br>")}</small></div>
     <div class="ob-foot">${s > 1 ? `<button class="btn ghost" type="button" onclick="plBack()">Back</button>` : ""}
@@ -1712,7 +1771,7 @@ function tCard(it, cls, id){
     ${id ? `<span class="stamp like">LIKE</span><span class="stamp nope">NOPE</span>` : ""}
     ${itinPhoto(it)}
     <div class="tinfo"><h2>${esc(it.place)} <span>${it.days} ${it.days===1?"day":"days"}</span></h2>
-      <div class="tline">${PIN}${esc(it.region)} · ~${fmtINR(it.costPerPerson)} pp</div>
+      <div class="tline">${PIN}${esc(it.region)}${it.vlabel || placeTrips(it.place).length > 1 ? ` · ${esc(variantLabel(it))}` : ""} · ~${fmtINR(it.costPerPerson)} pp</div>
       ${placeInfo(it) ? `<div class="tbest"><span>Best ${esc(shortBest(placeInfo(it).best))}</span><span>${esc(placeInfo(it).see[0])}</span></div>` : ""}
       <p class="tblurb">${esc(it.blurb)}</p>
       <div class="ttags">${it.ai ? `<span class="tag ai">AI</span>` : ""}${tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div></div>
@@ -2204,7 +2263,9 @@ async function aiPlan(){
   try{
     const items = await aiItineraries(pl.data, effPersona());
     if(pl !== ref) return;
-    createTrip(items.map(i => i.id), items);
+    const fit = items.filter(i => fitsBudget(i, pl.data));
+    if(!fit.length){ pl.view = "over"; pl.cheapest = Math.min(...items.map(i => tripCost(i, pl.data))); render(); return; }
+    createTrip(fit.map(i => i.id), fit);
   }catch(e){ if(pl !== ref) return; pl.view = "nomatch"; pl.aiFailed = true; render(); }
 }
 
@@ -2368,7 +2429,8 @@ function viewDashboard(){
   const D = dashData(), p = getProfile(D.u.id);
   const persona = p ? `<section class="pcard"><div class="lbl" style="margin-top:0">Your persona</div><div class="mega">${esc(titleCase(p.personaLabel))}</div>
     <p>${esc((OB_STYLES.find(x => x.k === p.travelStyle) || {}).t)} · ${esc(p.pace)} pace · ${esc(p.budgetTier)} budget</p>
-    <div class="ichips" style="margin-top:.7rem">${p.interests.map(i => `<span class="tag">${esc(i)}</span>`).join("")}</div></section>` : "";
+    <div class="ichips" style="margin-top:.7rem">${p.interests.map(i => `<span class="tag">${esc(i)}</span>`).join("")}</div></section>`
+    : `<a class="dx-persona" href="#/onboarding" style="margin:0 0 32px"><b>Find your persona</b><span>Four quick questions. Your decks and Discover get ordered around you.</span><i>→</i></a>`;
   if(!D.trips.length) return shell("dashboard", `${persona}${stEmpty("Dashboard", "Your travel story starts with one trip.", "Plan your first trip and this page fills with it: the states you've covered, a map of every place you've been and what each journey cost.", 8)}`);
   const decided = decidedTrips(); let budget = "";
   if(decided.length){
@@ -2591,7 +2653,7 @@ function cleanItin(i){
   }
   return {id:Number(i.id), place:i.place.slice(0, 80), region:i.region.slice(0, 80), tags:i.tags.filter(isStr).slice(0, 10).map(s => s.slice(0, 30)), days, costPerPerson:cost,
     image:isStr(i.image) && IMG_RE.test(i.image) ? i.image : "", emoji:isStr(i.emoji) && i.emoji ? [...i.emoji].slice(0, 3).join("") : "✨", bg:safeBg(i.bg),
-    blurb:isStr(i.blurb) ? i.blurb.slice(0, 400) : "", plan, ai:!!i.ai};
+    blurb:isStr(i.blurb) ? i.blurb.slice(0, 400) : "", plan, ai:!!i.ai, ...(isStr(i.vlabel) && i.vlabel ? {vlabel:i.vlabel.slice(0, 30)} : {})};
 }
 /* ---------- Supabase client (group trips only; everything else stays in localStorage) ---------- */
 const K_CQ = "tfl_cloud_queue", K_CM = "tfl_cloud_meta";   // unsent ops queue, and per-code publish metadata

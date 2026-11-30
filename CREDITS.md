@@ -63,3 +63,16 @@ All photos come from Wikimedia Commons and are used under their free licences. T
 | images/kodaikanal.jpg | yjenith | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Kodaikanal_lake_view.jpg |
 | images/mahabalipuram.jpg | Bernard Gagnon | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Shore_Temple_01.jpg |
 | images/kanyakumari.jpg | Adityan Ramkumar Budhisigamani | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Vivekananda_Rock,_Kanyakumari,_India.jpg |
+
+| images/ziro.jpg | Arun Katiyar from Bangalore, India | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Ziro_Festival_of_Music_-_2019_(Arunachal_Pradesh)_(48868248663).jpg |
+| images/majuli.jpg | Udit Kapoor | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Majuli_-_The_largest_river_island.jpg |
+| images/dzukou.jpg | Original: Samudra Bikash Hazarika Derivative work: UnpetitproleX | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Breathtaking_beauty_of_Dzukou_Valley_in_Manipur-Nagaland_border_(edit).jpg |
+| images/gurez.jpg | Journo Mohsin | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Gurez_Valley_04.jpg |
+| images/chopta.jpg | Punita keshri | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Tungnath_temple_one_of_thepanch_kedar.jpg |
+| images/valley-of-flowers.jpg | Rohit Sharma | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Valley_of_flowers_national_park,_Uttarakhand,_India_01.jpg |
+| images/tirthan.jpg | Ankitwadhwa10 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:TirthanRiver.jpg |
+| images/sandakphu.jpg | Spattadar | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Kangchenjunga_from_Sandakphu.jpg |
+| images/lakshadweep.jpg | Asssagar | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Lakshadweep_-_Agatti_Islands.jpg |
+| images/gandikota.jpg | ThejeshGN | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Gandikota_Gorge_(74248).jpg |
+| images/orchha.jpg | Deepa Chandran2014 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Chhatris(Cenotaphs),_Orchha_18.jpg |
+| images/chitkul.jpg | Smathur910 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Chitkul_the_last_village_of_India.jpg |

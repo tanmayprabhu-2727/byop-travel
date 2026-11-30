@@ -784,6 +784,7 @@ body.in-app{background:#f3f4f6}
 .tbest span:first-child{background:rgba(22,211,154,.9);border-color:transparent}
 @media (max-height:700px){.tbest span+span{display:none}}
 </style>
+<link rel="stylesheet" href="pro.css">
 </head>
 <body>
 <div id="root" tabindex="-1"></div>
@@ -982,7 +983,7 @@ const ITINERARIES = [
           ["The royal enclosure","Vittala Temple and the stone chariot","Lotus Mahal and Elephant Stables","Coracle ride on the Tungabhadra"],
           ["Boulder sunrise","Sunrise at Anjanadri Hill","Breakfast across the river","Depart"])}
 ];
-ITINERARIES.push(...MORE_ITINERARIES);   // 58 trips across 54 places (places.js)
+ITINERARIES.push(...MORE_ITINERARIES);   // 70 trips across 66 places (places.js); 12 of them are Pro-only Hidden India trips
 const placeInfo = it => (it && PLACES[it.place]) || null;
 const itinTheme = it => placeInfo(it)?.theme || (it.tags.includes("beaches") ? "beaches" : it.tags.includes("heritage") ? "heritage" : it.tags.includes("wildlife") ? "wild" : it.tags.includes("spiritual") ? "spiritual" : it.tags.includes("trekking") ? "mountains" : "cities");
 const STYLE_KEYS = ["adventurous","relaxed","culture","foodie","spiritual"];
@@ -1059,7 +1060,7 @@ function viewLogin(){
       <p class="alt">New to TOURLY? <a href="#/signup">Create an account</a></p>
     </form>`);
 }
-const PHOTO_CREDITS = [["agra","Taj Mahal Tomb at sunrise","MarcBW","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Taj_Mahal_Tomb_at_sunrise.JPG"],["alleppey","Houseboat on Alleppey backwaters (Kerala, India 2023) (52703799587)","Paul Arps from The Netherlands","CC BY 2.0","https://commons.wikimedia.org/wiki/File:Houseboat_on_Alleppey_backwaters_(Kerala,_India_2023)_(52703799587).jpg"],["amritsar","Akal Takht and Harmandir Sahib, Amritsar, Punjab, India","Jasleen Kaur","CC BY-SA 2.0","https://commons.wikimedia.org/wiki/File:Akal_Takht_and_Harmandir_Sahib,_Amritsar,_Punjab,_India.jpg"],["andaman","Radhanagar beach, Havelock islands, Andaman and Nicobar","Anirvan Shukla","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Radhanagar_beach,_Havelock_islands,_Andaman_and_Nicobar.JPG"],["chennai","Marina beach 2","SanthoshKhan Annadhurai","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Marina_beach_2.jpg"],["chikmagalur","Mullayanagiri, Chikmagalur district of Karnataka","RakeshRaju M","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Mullayanagiri,_Chikmagalur_district_of_Karnataka.jpg"],["coorg-coffee","Coffee Shade Trees Paddy Fields Coorg Feb24 R16 07670","This Photo was taken by Timothy A. Gonsalves. Feel free to use my photos, but p","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Coffee_Shade_Trees_Paddy_Fields_Coorg_Feb24_R16_07670.jpg"],["coorg-trek","Tadiandamol Trek 25Aug Pic 1 View From Top","Navi guy","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Tadiandamol_Trek_25Aug_Pic_1_View_From_Top.jpg"],["corbett","023 Indian peafowl in Jim Corbett National Park Photo by Giles Laurent","Giles Laurent","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:023_Indian_peafowl_in_Jim_Corbett_National_Park_Photo_by_Giles_Laurent.jpg"],["darjeeling","PXL 20240323 065728783 Cloud and Tea Garden at Namring Tea Garden Darjeeling West Bengal 734226 19","Sourabh.biswas003","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:PXL_20240323_065728783_Cloud_and_Tea_Garden_at_Namring_Tea_Garden_Darjeeling_West_Bengal_734226_19.jpg"],["delhi","Humayun Tomb in Delhi-Front view","Onlineolddelhi","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Humayun_Tomb_in_Delhi-Front_view.JPG"],["dharamshala","McLeod Ganj Dharamkot Dharmsala Himachal Pradesh India April 2014","Rignam Wangkhang","CC BY 2.0","https://commons.wikimedia.org/wiki/File:McLeod_Ganj_Dharamkot_Dharmsala_Himachal_Pradesh_India_April_2014.jpg"],["ellora","Ellora Caves, India, Rock-cut monastery temple caves","Vyacheslav Argenberg","CC BY 4.0","https://commons.wikimedia.org/wiki/File:Ellora_Caves,_India,_Rock-cut_monastery_temple_caves.jpg"],["food","A Thali, famous South Indian meal served on a banana leaf","Melanie M","CC BY 2.0","https://commons.wikimedia.org/wiki/File:A_Thali,_famous_South_Indian_meal_served_on_a_banana_leaf.jpg"],["gir","A lion at Gir Forest National Park, India 02","Murali K","CC BY 2.0","https://commons.wikimedia.org/wiki/File:A_lion_at_Gir_Forest_National_Park,_India_02.jpg"],["goa","Palolem Beach (5580920479)","Nico Crisafulli from USA","CC BY 2.0","https://commons.wikimedia.org/wiki/File:Palolem_Beach_(5580920479).jpg"],["gokarna-beach-hop","PXL 20260103 101009613 People and Beach Om Beach Gokarna, Karnataka 17","Sourabh.biswas003","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:PXL_20260103_101009613_People_and_Beach_Om_Beach_Gokarna,_Karnataka_17.jpg"],["gokarna-trek","Sunset in the Arabian sea, Kudle Beach, Gokarna, Karnataka","Pranabandhu Nayak","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Sunset_in_the_Arabian_sea,_Kudle_Beach,_Gokarna,_Karnataka.jpg"],["hampi","Hampi - Vittala Temple - Entrance Gopuram","Ingo Mehling","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Hampi_-_Vittala_Temple_-_Entrance_Gopuram.jpg"],["hyderabad","Charminar, Hyderabad, 11-12-2022","TheAafi","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Charminar,_Hyderabad,_11-12-2022.jpg"],["jaipur","Jaigarh Fort, Amer, Jaipur, 20191218 1613 9402","Jakub Hałun","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Jaigarh_Fort,_Amer,_Jaipur,_20191218_1613_9402.jpg"],["jaisalmer","Sam sand dunes at Jaisalmer in Rajasthan 05","Pinakpani","CC BY 4.0","https://commons.wikimedia.org/wiki/File:Sam_sand_dunes_at_Jaisalmer_in_Rajasthan_05.jpg"],["jodhpur","... the blue city, Jodhpur viewed from Mehrangarh (31745635158)","Dinesh Valke from Thane, India","CC BY-SA 2.0","https://commons.wikimedia.org/wiki/File:..._the_blue_city,_Jodhpur_viewed_from_Mehrangarh_(31745635158).jpg"],["kanyakumari","Vivekananda Rock, Kanyakumari, India","Adityan Ramkumar Budhisigamani","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Vivekananda_Rock,_Kanyakumari,_India.jpg"],["kashmir","Dal Lake Hazratbal Srinagar","Suhail Skindar Sofi","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Dal_Lake_Hazratbal_Srinagar.jpg"],["kasol","Parvati valley near Kasol, Kullu district in Himachal 03","Pinakpani","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Parvati_valley_near_Kasol,_Kullu_district_in_Himachal_03.jpg"],["kaziranga","Indian rhinoceros in Kaziranga National Park March 2025 by Tisha Mukherjee 04","Tisha Mukherjee","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Indian_rhinoceros_in_Kaziranga_National_Park_March_2025_by_Tisha_Mukherjee_04.jpg"],["khajuraho","Khajuraho Devi Jagadambi Temple 2010","Marcin Białek","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Khajuraho_Devi_Jagadambi_Temple_2010.jpg"],["kochi","Chinese Fishing Net Raising Birds Sunrise Ashtamudi Kollam Mar22 A7C 01784","This Photo was taken by Timothy A. Gonsalves.  Feel free to use my photos, but p","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Chinese_Fishing_Net_Raising_Birds_Sunrise_Ashtamudi_Kollam_Mar22_A7C_01784.jpg"],["kodaikanal","Kodaikanal lake view","yjenith","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Kodaikanal_lake_view.jpg"],["kolkata","Cantilever howrah bridge^ kolkatta - panoramio","rajaraman sundaram","CC BY 3.0","https://commons.wikimedia.org/wiki/File:Cantilever_howrah_bridge%5E_kolkatta_-_panoramio.jpg"],["konark","Konark Sun Temple Puri district, Odisha, India 1","Joydeep","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Konark_Sun_Temple_Puri_district,_Odisha,_India_1.jpg"],["kutch","'WHITE DESERT' at Dhordo in Great Rann of Kutch","Rudolph.A.furtado","CC0","https://commons.wikimedia.org/wiki/File:%27WHITE_DESERT%27_at_Dhordo_in_Great_Rann_of_Kutch.JPG"],["ladakh","Pangong Tso in eastern Ladakh(Changthang)","Stanzin1945","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Pangong_Tso_in_eastern_Ladakh(Changthang).jpg"],["madurai","Gopuram of the Meenakshi Temple at Madurai","Richard Mortel from Riyadh, Saudi Arabia","CC BY 2.0","https://commons.wikimedia.org/wiki/File:Gopuram_of_the_Meenakshi_Temple_at_Madurai.jpg"],["mahabalipuram","Shore Temple 01","Bernard Gagnon","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Shore_Temple_01.jpg"],["manali","Paragliders at Solang Valley, Manali","Madhumita Das","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Paragliders_at_Solang_Valley,_Manali.jpg"],["meghalaya","Nohkalikai Falls of Cherrapunji in summer","Jyotishkardey","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Nohkalikai_Falls_of_Cherrapunji_in_summer.jpg"],["mulki-backwaters","ಸಶಿಹಿತ್ಲು ಕಡಲ್","Hithesh Karkera","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:%E0%B2%B8%E0%B2%B6%E0%B2%BF%E0%B2%B9%E0%B2%BF%E0%B2%A4%E0%B3%8D%E0%B2%B2%E0%B3%81_%E0%B2%95%E0%B2%A1%E0%B2%B2%E0%B3%8D.jpg"],["mulki-surf","Mangalore Beach","Dattatreya N R","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Mangalore_Beach.jpg"],["mumbai","Gateway Of India","Joe Ravi","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Gateway_Of_India.jpg"],["munnar","Munnar tea garden Nov-2026 1","Joydeep Chakraborty","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Munnar_tea_garden_Nov-2026_1.jpg"],["mysuru","Mysore Palace (1)","Hari R","CC BY 2.0","https://commons.wikimedia.org/wiki/File:Mysore_Palace_(1).jpg"],["nainital","Nainital Lake 02","Slyronit","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Nainital_Lake_02.jpg"],["nandi-hills-cycle-trek","Sunrise at Nandi Hills","JzG","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Sunrise_at_Nandi_Hills.jpg"],["nandi-hills-sunrise-retreat","Sun rising over a blanket of clouds, Nandi Hills, Karnataka (edit)","Original: Sri Chakra Pranav Derivative work: UnpetitproleX","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Sun_rising_over_a_blanket_of_clouds,_Nandi_Hills,_Karnataka_(edit).jpg"],["ooty","Tea Fields Nilgiris Ranges Mynala Dec25 A7CR 09866","This Photo was taken by Timothy A. Gonsalves.  Feel free to use my photos, but p","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Tea_Fields_Nilgiris_Ranges_Mynala_Dec25_A7CR_09866.jpg"],["pondicherry","Beach Promenade at Pondicherry panorama","Sanyam Bahga","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Beach_Promenade_at_Pondicherry_panorama.jpg"],["pushkar","Pushkar, India, Pushkar Lake and Ghats, Twilight","Vyacheslav Argenberg","CC BY 4.0","https://commons.wikimedia.org/wiki/File:Pushkar,_India,_Pushkar_Lake_and_Ghats,_Twilight.jpg"],["ranthambore","Lakes in Ranthambore","Sagargadkari1611","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Lakes_in_Ranthambore.jpg"],["rishikesh","The Ganges at Rishikesh - 1","Emőke Dénes","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:The_Ganges_at_Rishikesh_-_1.jpg"],["shimla","Landscape of Shimla , Himachal Pradesh","Navneet Sharma","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Landscape_of_Shimla_,_Himachal_Pradesh.jpg"],["sikkim","Talung, Kanchenjunga and Simvo from Zuluk, Sikkim (cropped)","Madhumita Das","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Talung,_Kanchenjunga_and_Simvo_from_Zuluk,_Sikkim_(cropped).jpg"],["spiti","Key Monastery, SPITI (Himachal Pradesh, INDIA)","Rohitsharma1812","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Key_Monastery,_SPITI_(Himachal_Pradesh,_INDIA).jpg"],["tawang","Tawang Monastery (Tibetan Buddhist)","Vikramjit Kakati","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Tawang_Monastery_(Tibetan_Buddhist).jpg"],["udaipur","20191207 City Palace, Mohan Temple and Lake Pichola, Udaipur, 1523 7262","Jakub Hałun","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:20191207_City_Palace,_Mohan_Temple_and_Lake_Pichola,_Udaipur,_1523_7262.jpg"],["varanasi","Varanasi Munshi Ghat3","Marcin Białek","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Varanasi_Munshi_Ghat3.jpg"],["varkala","Varkala cliff 06","Ganesh Mohan T","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Varkala_cliff_06.jpg"],["wayanad","Banasura hills from View Point Wayanad Resort, Pulinjal (63)","Vinayaraj","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Banasura_hills_from_View_Point_Wayanad_Resort,_Pulinjal_(63).jpg"]];   // [file, title, author, licence, source]
+const PHOTO_CREDITS = [["agra","Taj Mahal Tomb at sunrise","MarcBW","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Taj_Mahal_Tomb_at_sunrise.JPG"],["alleppey","Houseboat on Alleppey backwaters (Kerala, India 2023) (52703799587)","Paul Arps from The Netherlands","CC BY 2.0","https://commons.wikimedia.org/wiki/File:Houseboat_on_Alleppey_backwaters_(Kerala,_India_2023)_(52703799587).jpg"],["amritsar","Akal Takht and Harmandir Sahib, Amritsar, Punjab, India","Jasleen Kaur","CC BY-SA 2.0","https://commons.wikimedia.org/wiki/File:Akal_Takht_and_Harmandir_Sahib,_Amritsar,_Punjab,_India.jpg"],["andaman","Radhanagar beach, Havelock islands, Andaman and Nicobar","Anirvan Shukla","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Radhanagar_beach,_Havelock_islands,_Andaman_and_Nicobar.JPG"],["chennai","Marina beach 2","SanthoshKhan Annadhurai","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Marina_beach_2.jpg"],["chikmagalur","Mullayanagiri, Chikmagalur district of Karnataka","RakeshRaju M","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Mullayanagiri,_Chikmagalur_district_of_Karnataka.jpg"],["chitkul","Chitkul the last village of India","Smathur910","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Chitkul_the_last_village_of_India.jpg"],["chopta","Tungnath temple one of thepanch kedar","Punita keshri","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Tungnath_temple_one_of_thepanch_kedar.jpg"],["coorg-coffee","Coffee Shade Trees Paddy Fields Coorg Feb24 R16 07670","This Photo was taken by Timothy A. Gonsalves. Feel free to use my photos, but p","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Coffee_Shade_Trees_Paddy_Fields_Coorg_Feb24_R16_07670.jpg"],["coorg-trek","Tadiandamol Trek 25Aug Pic 1 View From Top","Navi guy","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Tadiandamol_Trek_25Aug_Pic_1_View_From_Top.jpg"],["corbett","023 Indian peafowl in Jim Corbett National Park Photo by Giles Laurent","Giles Laurent","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:023_Indian_peafowl_in_Jim_Corbett_National_Park_Photo_by_Giles_Laurent.jpg"],["darjeeling","PXL 20240323 065728783 Cloud and Tea Garden at Namring Tea Garden Darjeeling West Bengal 734226 19","Sourabh.biswas003","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:PXL_20240323_065728783_Cloud_and_Tea_Garden_at_Namring_Tea_Garden_Darjeeling_West_Bengal_734226_19.jpg"],["delhi","Humayun Tomb in Delhi-Front view","Onlineolddelhi","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Humayun_Tomb_in_Delhi-Front_view.JPG"],["dharamshala","McLeod Ganj Dharamkot Dharmsala Himachal Pradesh India April 2014","Rignam Wangkhang","CC BY 2.0","https://commons.wikimedia.org/wiki/File:McLeod_Ganj_Dharamkot_Dharmsala_Himachal_Pradesh_India_April_2014.jpg"],["dzukou","Breathtaking beauty of Dzukou Valley in Manipur-Nagaland border (edit)","Original: Samudra Bikash Hazarika Derivative work: UnpetitproleX","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Breathtaking_beauty_of_Dzukou_Valley_in_Manipur-Nagaland_border_(edit).jpg"],["ellora","Ellora Caves, India, Rock-cut monastery temple caves","Vyacheslav Argenberg","CC BY 4.0","https://commons.wikimedia.org/wiki/File:Ellora_Caves,_India,_Rock-cut_monastery_temple_caves.jpg"],["food","A Thali, famous South Indian meal served on a banana leaf","Melanie M","CC BY 2.0","https://commons.wikimedia.org/wiki/File:A_Thali,_famous_South_Indian_meal_served_on_a_banana_leaf.jpg"],["gandikota","Gandikota Gorge (74248)","ThejeshGN","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Gandikota_Gorge_(74248).jpg"],["gir","A lion at Gir Forest National Park, India 02","Murali K","CC BY 2.0","https://commons.wikimedia.org/wiki/File:A_lion_at_Gir_Forest_National_Park,_India_02.jpg"],["goa","Palolem Beach (5580920479)","Nico Crisafulli from USA","CC BY 2.0","https://commons.wikimedia.org/wiki/File:Palolem_Beach_(5580920479).jpg"],["gokarna-beach-hop","PXL 20260103 101009613 People and Beach Om Beach Gokarna, Karnataka 17","Sourabh.biswas003","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:PXL_20260103_101009613_People_and_Beach_Om_Beach_Gokarna,_Karnataka_17.jpg"],["gokarna-trek","Sunset in the Arabian sea, Kudle Beach, Gokarna, Karnataka","Pranabandhu Nayak","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Sunset_in_the_Arabian_sea,_Kudle_Beach,_Gokarna,_Karnataka.jpg"],["gurez","Gurez Valley 04","Journo Mohsin","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Gurez_Valley_04.jpg"],["hampi","Hampi - Vittala Temple - Entrance Gopuram","Ingo Mehling","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Hampi_-_Vittala_Temple_-_Entrance_Gopuram.jpg"],["hyderabad","Charminar, Hyderabad, 11-12-2022","TheAafi","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Charminar,_Hyderabad,_11-12-2022.jpg"],["jaipur","Jaigarh Fort, Amer, Jaipur, 20191218 1613 9402","Jakub Hałun","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Jaigarh_Fort,_Amer,_Jaipur,_20191218_1613_9402.jpg"],["jaisalmer","Sam sand dunes at Jaisalmer in Rajasthan 05","Pinakpani","CC BY 4.0","https://commons.wikimedia.org/wiki/File:Sam_sand_dunes_at_Jaisalmer_in_Rajasthan_05.jpg"],["jodhpur","... the blue city, Jodhpur viewed from Mehrangarh (31745635158)","Dinesh Valke from Thane, India","CC BY-SA 2.0","https://commons.wikimedia.org/wiki/File:..._the_blue_city,_Jodhpur_viewed_from_Mehrangarh_(31745635158).jpg"],["kanyakumari","Vivekananda Rock, Kanyakumari, India","Adityan Ramkumar Budhisigamani","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Vivekananda_Rock,_Kanyakumari,_India.jpg"],["kashmir","Dal Lake Hazratbal Srinagar","Suhail Skindar Sofi","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Dal_Lake_Hazratbal_Srinagar.jpg"],["kasol","Parvati valley near Kasol, Kullu district in Himachal 03","Pinakpani","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Parvati_valley_near_Kasol,_Kullu_district_in_Himachal_03.jpg"],["kaziranga","Indian rhinoceros in Kaziranga National Park March 2025 by Tisha Mukherjee 04","Tisha Mukherjee","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Indian_rhinoceros_in_Kaziranga_National_Park_March_2025_by_Tisha_Mukherjee_04.jpg"],["khajuraho","Khajuraho Devi Jagadambi Temple 2010","Marcin Białek","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Khajuraho_Devi_Jagadambi_Temple_2010.jpg"],["kochi","Chinese Fishing Net Raising Birds Sunrise Ashtamudi Kollam Mar22 A7C 01784","This Photo was taken by Timothy A. Gonsalves.  Feel free to use my photos, but p","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Chinese_Fishing_Net_Raising_Birds_Sunrise_Ashtamudi_Kollam_Mar22_A7C_01784.jpg"],["kodaikanal","Kodaikanal lake view","yjenith","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Kodaikanal_lake_view.jpg"],["kolkata","Cantilever howrah bridge^ kolkatta - panoramio","rajaraman sundaram","CC BY 3.0","https://commons.wikimedia.org/wiki/File:Cantilever_howrah_bridge%5E_kolkatta_-_panoramio.jpg"],["konark","Konark Sun Temple Puri district, Odisha, India 1","Joydeep","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Konark_Sun_Temple_Puri_district,_Odisha,_India_1.jpg"],["kutch","'WHITE DESERT' at Dhordo in Great Rann of Kutch","Rudolph.A.furtado","CC0","https://commons.wikimedia.org/wiki/File:%27WHITE_DESERT%27_at_Dhordo_in_Great_Rann_of_Kutch.JPG"],["ladakh","Pangong Tso in eastern Ladakh(Changthang)","Stanzin1945","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Pangong_Tso_in_eastern_Ladakh(Changthang).jpg"],["lakshadweep","Lakshadweep - Agatti Islands","Asssagar","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Lakshadweep_-_Agatti_Islands.jpg"],["madurai","Gopuram of the Meenakshi Temple at Madurai","Richard Mortel from Riyadh, Saudi Arabia","CC BY 2.0","https://commons.wikimedia.org/wiki/File:Gopuram_of_the_Meenakshi_Temple_at_Madurai.jpg"],["mahabalipuram","Shore Temple 01","Bernard Gagnon","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Shore_Temple_01.jpg"],["majuli","Majuli - The largest river island","Udit Kapoor","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Majuli_-_The_largest_river_island.jpg"],["manali","Paragliders at Solang Valley, Manali","Madhumita Das","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Paragliders_at_Solang_Valley,_Manali.jpg"],["meghalaya","Nohkalikai Falls of Cherrapunji in summer","Jyotishkardey","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Nohkalikai_Falls_of_Cherrapunji_in_summer.jpg"],["mulki-backwaters","ಸಶಿಹಿತ್ಲು ಕಡಲ್","Hithesh Karkera","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:%E0%B2%B8%E0%B2%B6%E0%B2%BF%E0%B2%B9%E0%B2%BF%E0%B2%A4%E0%B3%8D%E0%B2%B2%E0%B3%81_%E0%B2%95%E0%B2%A1%E0%B2%B2%E0%B3%8D.jpg"],["mulki-surf","Mangalore Beach","Dattatreya N R","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Mangalore_Beach.jpg"],["mumbai","Gateway Of India","Joe Ravi","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Gateway_Of_India.jpg"],["munnar","Munnar tea garden Nov-2026 1","Joydeep Chakraborty","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Munnar_tea_garden_Nov-2026_1.jpg"],["mysuru","Mysore Palace (1)","Hari R","CC BY 2.0","https://commons.wikimedia.org/wiki/File:Mysore_Palace_(1).jpg"],["nainital","Nainital Lake 02","Slyronit","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Nainital_Lake_02.jpg"],["nandi-hills-cycle-trek","Sunrise at Nandi Hills","JzG","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Sunrise_at_Nandi_Hills.jpg"],["nandi-hills-sunrise-retreat","Sun rising over a blanket of clouds, Nandi Hills, Karnataka (edit)","Original: Sri Chakra Pranav Derivative work: UnpetitproleX","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Sun_rising_over_a_blanket_of_clouds,_Nandi_Hills,_Karnataka_(edit).jpg"],["ooty","Tea Fields Nilgiris Ranges Mynala Dec25 A7CR 09866","This Photo was taken by Timothy A. Gonsalves.  Feel free to use my photos, but p","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Tea_Fields_Nilgiris_Ranges_Mynala_Dec25_A7CR_09866.jpg"],["orchha","Chhatris(Cenotaphs), Orchha 18","Deepa Chandran2014","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Chhatris(Cenotaphs),_Orchha_18.jpg"],["pondicherry","Beach Promenade at Pondicherry panorama","Sanyam Bahga","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Beach_Promenade_at_Pondicherry_panorama.jpg"],["pushkar","Pushkar, India, Pushkar Lake and Ghats, Twilight","Vyacheslav Argenberg","CC BY 4.0","https://commons.wikimedia.org/wiki/File:Pushkar,_India,_Pushkar_Lake_and_Ghats,_Twilight.jpg"],["ranthambore","Lakes in Ranthambore","Sagargadkari1611","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Lakes_in_Ranthambore.jpg"],["rishikesh","The Ganges at Rishikesh - 1","Emőke Dénes","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:The_Ganges_at_Rishikesh_-_1.jpg"],["sandakphu","Kangchenjunga from Sandakphu","Spattadar","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Kangchenjunga_from_Sandakphu.jpg"],["shimla","Landscape of Shimla , Himachal Pradesh","Navneet Sharma","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Landscape_of_Shimla_,_Himachal_Pradesh.jpg"],["sikkim","Talung, Kanchenjunga and Simvo from Zuluk, Sikkim (cropped)","Madhumita Das","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Talung,_Kanchenjunga_and_Simvo_from_Zuluk,_Sikkim_(cropped).jpg"],["spiti","Key Monastery, SPITI (Himachal Pradesh, INDIA)","Rohitsharma1812","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Key_Monastery,_SPITI_(Himachal_Pradesh,_INDIA).jpg"],["tawang","Tawang Monastery (Tibetan Buddhist)","Vikramjit Kakati","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Tawang_Monastery_(Tibetan_Buddhist).jpg"],["tirthan","TirthanRiver","Ankitwadhwa10","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:TirthanRiver.jpg"],["udaipur","20191207 City Palace, Mohan Temple and Lake Pichola, Udaipur, 1523 7262","Jakub Hałun","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:20191207_City_Palace,_Mohan_Temple_and_Lake_Pichola,_Udaipur,_1523_7262.jpg"],["valley-of-flowers","Valley of flowers national park, Uttarakhand, India 01","Rohit Sharma","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Valley_of_flowers_national_park,_Uttarakhand,_India_01.jpg"],["varanasi","Varanasi Munshi Ghat3","Marcin Białek","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Varanasi_Munshi_Ghat3.jpg"],["varkala","Varkala cliff 06","Ganesh Mohan T","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Varkala_cliff_06.jpg"],["wayanad","Banasura hills from View Point Wayanad Resort, Pulinjal (63)","Vinayaraj","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Banasura_hills_from_View_Point_Wayanad_Resort,_Pulinjal_(63).jpg"],["ziro","Ziro Festival of Music - 2019 (Arunachal Pradesh) (48868248663)","Arun Katiyar from Bangalore, India","CC BY-SA 2.0","https://commons.wikimedia.org/wiki/File:Ziro_Festival_of_Music_-_2019_(Arunachal_Pradesh)_(48868248663).jpg"]];   // [file, title, author, licence, source]
 function viewCredits(){
   return `<div class="phone">${hdr("#/", "Photo credits")}<main class="screen">
     <h1 class="mega">Photo credits</h1>
@@ -1108,8 +1109,9 @@ function itinPhoto(it, cls){
 function itinCard(it){
   const tags = it.tags.filter(t => !STYLE_KEYS.includes(t)).slice(0,2);
   const inf = placeInfo(it), q = [it.place, it.region, ...(inf?.aka || []), ...it.tags, inf ? THEMES.find(t => t.key === inf.theme)?.label : "", ...(inf?.see || []), inf?.about || "", it.blurb].join(" ").toLowerCase().replace(/[^a-z0-9 ]/g, " ");
-  return `<button class="card" type="button" data-id="${it.id}" data-q="${esc(q)}" onclick="location.hash='#/itinerary/${it.id}'" aria-label="${esc(it.place)}, ${it.days} ${it.days===1?"day":"days"}">
-    <div class="hero-img" style="background:${it.bg}"><span class="days">${it.days} ${it.days===1?"day":"days"}</span>${it.emoji}<img src="${esc(it.image)}" alt="" draggable="false" loading="lazy" onerror="this.remove()"></div>
+  const lock = it.pro && !isPro();
+  return `<button class="card${lock ? " locked" : ""}" type="button" data-id="${it.id}" data-q="${esc(q)}" onclick="location.hash='#/itinerary/${it.id}'" aria-label="${esc(it.place)}, ${it.days} ${it.days===1?"day":"days"}">
+    <div class="hero-img" style="background:${it.bg}">${it.pro ? `<span class="pro-lock-b">${lock ? "🔒" : "👑"} PRO</span>` : ""}<span class="days">${it.days} ${it.days===1?"day":"days"}</span>${it.emoji}<img src="${esc(it.image)}" alt="" draggable="false" loading="lazy" onerror="this.remove()"></div>
     <div class="body"><h4>${esc(it.place)}</h4>
       <p class="cost">${esc(it.region)} · <b>~${fmtINR(it.costPerPerson)}</b> pp</p>
       <div class="tags">${tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div></div>
@@ -1117,12 +1119,15 @@ function itinCard(it){
 }
 function viewHome(){
   const rows = THEMES.map(th => {
-    const list = ITINERARIES.filter(i => itinTheme(i) === th.key);
+    const list = ITINERARIES.filter(i => !i.pro && itinTheme(i) === th.key);
     if(!list.length) return "";
     return `<div class="trow"><div class="row-h"><h3>${th.emoji} ${th.label}</h3><span>${list.length} trips</span></div>
       <div class="hscroll">${list.map(itinCard).join("")}</div></div>`;
   }).join("");
-  const nPlaces = new Set(ITINERARIES.map(i => i.place)).size;
+  const hidden = ITINERARIES.filter(i => i.pro);
+  const proRow = `<div class="trow pro-row"><div class="row-h"><h3>👑 Hidden India ${PRO_PILL}</h3><span>${hidden.length} trips</span></div>
+      <div class="hscroll">${hidden.map(itinCard).join("")}</div></div>`;
+  const nPlaces = new Set(ITINERARIES.filter(i => !i.pro).map(i => i.place)).size, nPro = new Set(hidden.map(i => i.place)).size;
   return shell("home", `
     <section class="plan-hero" style="--hero-img:url('images/varkala.jpg')">
       <span class="kick">New deck</span>
@@ -1134,12 +1139,13 @@ function viewHome(){
       </div>
       <a class="btn light" href="#/plan" onclick="freshPlan()">Start a deck</a>
     </section>
-    <h2 class="sec-h">Explore ${nPlaces} places</h2>
-    <p class="sec-sub">${ITINERARIES.length} ready-made trips with a local guide to each place. Tap one for the full plan.</p>
+    ${proBanner()}
+    <h2 class="sec-h">Explore ${isPro() ? nPlaces + nPro : nPlaces} places</h2>
+    <p class="sec-sub">${ITINERARIES.length - (isPro() ? 0 : hidden.length)} ready-made trips with a local guide to each place${isPro() ? ", Hidden India included" : `, plus ${nPro} more with Pro`}. Tap one for the full plan.</p>
     <label class="dsearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-3.6-3.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
       <input id="dSearch" type="search" placeholder="Search places, states or vibes" autocomplete="off" oninput="homeSearch(this.value)" aria-label="Search places"></label>
     <p class="dnone" id="dNone" hidden>No trips match that yet. Try a state name or a word like <b>trek</b> or <b>temple</b>.</p>
-    ${rows}
+    ${isPro() ? proRow + rows : rows + proRow}
     ${myTripsHtml()}`);
 }
 
@@ -1284,11 +1290,12 @@ function topbarUser(){
   const p = getProfile(u.id), first = u.name.split(/\s+/)[0];
   return `<div class="who">
     <button class="who-btn" type="button" onclick="toggleMenu(event)" aria-haspopup="true" aria-expanded="false" aria-label="Account menu">
-      <span class="who-t"><b>${esc(first)}</b>${p ? `<small>${esc(p.personaLabel)}</small>` : ""}</span>
+      <span class="who-t"><b>${esc(first)}${isPro() ? " " + PRO_PILL : ""}</b>${p ? `<small>${esc(p.personaLabel)}</small>` : ""}</span>
       <span class="avatar">${esc(first.charAt(0).toUpperCase())}</span>
     </button>
     <div class="menu" id="avMenu" hidden>
       <div class="m-id"><b>${esc(u.name)}</b>${esc(u.email)}</div>
+      <a href="#/app/pro">${isPro() ? "👑 TOURLY Pro · active" : "👑 Get TOURLY Pro"}</a>
       <a href="#/onboarding" onclick="retake(event)">Retake persona</a>
       <button type="button" onclick="openSettings()">Settings</button>
       <button type="button" onclick="logout()">Log out</button>
@@ -1477,7 +1484,8 @@ const shortBest = s => s.split(/[;,]/)[0].replace(/\b(January|February|March|Apr
 /* ---------- Discover detail ---------- */
 function viewItinerary(id){
   const it = itinById(id); if(!it) return hdr("#/app/home","Not found") + `<main class="screen"><p>That itinerary doesn't exist.</p></main>`;
-  return `<div class="phone">${hdr("#/app/home", esc(it.place))}<main>${itinBody(it)}</main>
+  if(it.pro && !isPro()) return proLockedItin(it);
+  return `<div class="phone">${hdr("#/app/home", esc(it.place))}<main>${itinBody(it)}<div class="ib" style="padding-top:0">${proBar(it.id)}</div></main>
     <div class="ob-foot"><button class="btn dark" type="button" onclick="planFrom(${it.id})">Plan this trip</button></div></div>`;
 }
 function planFrom(id){
@@ -1542,22 +1550,23 @@ function destMatch(it, dest){
   return [it.place, it.region, ...(placeInfo(it)?.aka || [])].some(f => { const n = normTxt(f); return n.length > 2 && (n.includes(q) || q.includes(n)); });
 }
 function buildDeck(d, persona, days){
-  const sc = new Map(ITINERARIES.map(it => [it.id, scoreItin(it, persona)]));
+  const ALL = ITINERARIES.filter(it => !it.pro || isPro());   // Hidden India trips join the deck for Pro members
+  const sc = new Map(ALL.map(it => [it.id, scoreItin(it, persona)]));
   if(d.hasDestination){
-    const pool = ITINERARIES.filter(it => destMatch(it, d.destination));
+    const pool = ALL.filter(it => destMatch(it, d.destination));
     if(!pool.length) return null;
     const rank = it => sc.get(it.id) - 0.5 * Math.abs(it.days - days);   // prefer trips close to the requested length
     pool.sort((a,b) => rank(b) - rank(a) || a.id - b.id);
     if(pool.length < 6){   // top up with the same state, then the same kind of place
       const regs = new Set(pool.map(i => i.region)), ths = new Set(pool.map(itinTheme));
-      const more = ITINERARIES.filter(it => !pool.includes(it) && (regs.has(it.region) || ths.has(itinTheme(it))))
+      const more = ALL.filter(it => !pool.includes(it) && (regs.has(it.region) || ths.has(itinTheme(it))))
         .sort((a,b) => (regs.has(b.region) - regs.has(a.region)) || rank(b) - rank(a) || a.id - b.id);
       const places = new Set(pool.map(i => i.place));
       for(const it of more){ if(pool.length >= 6) break; if(!places.has(it.place)){ places.add(it.place); pool.push(it); } }
     }
     return pool.slice(0,10).map(i => i.id);
   }
-  const sorted = [...ITINERARIES].sort((a,b) => sc.get(b.id) - sc.get(a.id) || a.id - b.id);
+  const sorted = [...ALL].sort((a,b) => sc.get(b.id) - sc.get(a.id) || a.id - b.id);
   const picked = [], seen = new Set();
   for(const it of sorted) if(!seen.has(it.region)){ seen.add(it.region); picked.push(it); }   // one per region first
   for(const it of sorted){ if(picked.length >= 15) break; if(!picked.includes(it)) picked.push(it); }
@@ -1567,6 +1576,7 @@ function buildDeck(d, persona, days){
 function finishPlan(){
   const d = pl.data, persona = effPersona();
   const deckIds = buildDeck(d, persona, Number(d.days));
+  if(!deckIds && d.hasDestination && !isPro() && ITINERARIES.some(it => it.pro && destMatch(it, d.destination))){ pl.view = "pro"; render(); return; }
   if(!deckIds){ if(aiKey() && d.hasDestination){ aiPlan(); return; } pl.view = "nomatch"; render(); return; }
   createTrip(deckIds, null);
 }
@@ -1592,6 +1602,14 @@ function viewPlan(){
   if(pl.view === "loading"){
     return `<div class="phone ob"><div class="ob-top">${LOGO("#/app/home")}</div><div class="bar"><i style="width:90%"></i></div>
       <div class="ob-body"><h1 class="mega">Asking Echo</h1><p class="ob-hint">We don't have “${esc(d.destination)}” yet, so we're drawing up three ideas just for you. This takes a few seconds.</p><div class="bub bot typing" style="display:inline-flex"><i></i><i></i><i></i></div></div></div>`;
+  }
+  if(pl.view === "pro"){
+    const hit = ITINERARIES.find(it => it.pro && destMatch(it, d.destination));
+    return `<div class="phone ob"><div class="ob-top">${LOGO("#/app/home")}</div><div class="bar"><i style="width:100%"></i></div>
+      <div class="ob-body"><h1 class="mega">${esc(hit.place)} is Hidden India</h1>
+      <p class="ob-hint">${esc(hit.place)} is one of 12 offbeat places in TOURLY Pro, with a full guide and a ready-made trip. Unlock it, or let us pick across India for you.</p>
+      <div class="ihero" style="border-radius:22px;overflow:hidden;margin-top:1rem">${itinPhoto(hit)}</div></div>
+      <div class="ob-foot"><button class="btn ghost" type="button" onclick="plNoDest()">Pick for me</button><button class="btn gold" type="button" onclick="openCheckout('year')">Unlock with Pro</button></div></div>`;
   }
   if(pl.view === "nomatch"){
     return `<div class="phone ob"><div class="ob-top">${LOGO("#/app/home")}</div><div class="bar"><i style="width:100%"></i></div>
@@ -1811,7 +1829,7 @@ function simulateFriend(tid){
 
 /* ---------- decided + booking modal ---------- */
 function viewDecided(tid){
-  const t = getTrip(tid), it = itinById(t.selectedItineraryId), key = viewerKey(t);
+  const t = getTrip(tid), it = tripItin(t, itinById(t.selectedItineraryId)), key = viewerKey(t);
   if(!it) return `<div class="phone">${hdr("#/app/home","Trip")}<main class="screen"><p>This trip hasn't been decided yet.</p><div class="stack-btns"><a class="btn dark" href="#/trip/${t.id}/${t.mode==="group"?"results":"swipe"}">Back to the deck</a></div></main></div>`;
   const est = it.costPerPerson * t.travellers, over = est > t.budget;
   const back = key === "leader" && currentUser() ? "#/app/home" : `#/trip/${t.id}/results`;
@@ -1820,7 +1838,8 @@ function viewDecided(tid){
       <li>Dates<span>${fmtDate(t.startDate)} to ${fmtDate(addDays(t.startDate, Math.max(it.days, 1) - 1))}</span></li>
       <li>Travellers<span>${t.travellers}</span></li>
       <li>Estimated cost<span>${fmtINR(est)}</span></li>
-      <li>Your budget<span style="${over ? "color:var(--coral-d)" : ""}">${fmtINR(t.budget)}${over ? " · over" : ""}</span></li></ul></div></main>
+      <li>Your budget<span style="${over ? "color:var(--coral-d)" : ""}">${fmtINR(t.budget)}${over ? " · over" : ""}</span></li></ul>
+      ${key === "leader" ? proBar(it.id, t.id) : ""}</div></main>
     <div class="ob-foot"><button class="btn dark" type="button" onclick="openBook('${t.id}')">Help me book</button><button class="btn ghost" type="button" style="flex:1" onclick="openEmail('${t.id}')">Email itinerary</button></div></div>`;
 }
 function openBook(tid){
@@ -2131,7 +2150,7 @@ function getChat(uid){ return cleanChat(lsObj(K_CHAT)[uid]); }
 function saveChat(uid, arr){ const all = lsObj(K_CHAT); all[uid] = arr.slice(-200); lsSet(K_CHAT, all); }
 function echoState(){
   const u = currentUser(), prof = getProfile(u.id), trips = decidedTrips();
-  let t = null, it = null; if(trips.length){ t = currentTripFor(trips); it = itinById(t.selectedItineraryId); }
+  let t = null, it = null; if(trips.length){ t = currentTripFor(trips); it = tripItin(t, itinById(t.selectedItineraryId)); }
   return {u, prof, t, it};
 }
 function budgetInfo(t){
@@ -2169,8 +2188,23 @@ const PERSONA_TIPS = {
   foodie:["Eat where the queue is local, and order the dish the stall is named for.","Keep one slot a day empty for a snack you didn't plan."],
   spiritual:["Go to temples and viewpoints at dawn or dusk for quiet.","Dress modestly, carry small change for offerings and keep your phone away inside."]
 };
+function guideAnswer(q){   // offline answers about any place in the guide (used when the AI is unavailable)
+  const n = " " + normTxt(q) + " ";
+  let hit = null;
+  for(const [name, g] of Object.entries(PLACES)) for(const k of [name, ...(g.aka || [])]){ const w = normTxt(k); if(w.length > 3 && n.includes(" " + w + " ") && (!hit || w.length > hit.len)) hit = {name, g, len:w.length}; }
+  if(!hit) return null;
+  const {name, g} = hit, L = q.toLowerCase();
+  if(/best time|when|season|month|weather|cold|hot|rain|monsoon|snow/.test(L)) return `The best time for ${name} is ${g.best}. Weather: ${g.weather}`;
+  if(/reach|get to|getting|how do i go|airport|train|flight|bus|permit/.test(L)) return `Getting to ${name}: ${g.reach}`;
+  if(/eat|food|dish|try|cuisine/.test(L)) return `Must-eats in ${name}: ${g.eat.join(", ")}.`;
+  if(/stay|hotel|homestay|where to sleep/.test(L)) return `Where to stay in ${name}: ${g.stay}`;
+  if(/tip|know|avoid|safe/.test(L)) return `Good to know for ${name}: ${g.tips.join(" ")}`;
+  if(/see|do|visit|places|things|highlight|itinerary|days/.test(L)) return `In ${name}, don't miss ${g.see.slice(0, 4).join(", ")}. Plan on ${g.days}.`;
+  return `${g.about} Best time: ${g.best}.`;
+}
 function echoRule(q, s){
   const L = q.toLowerCase(), first = s.u.name.split(/\s+/)[0];
+  const ga = /day\s*\d|budget|spent/.test(L) ? null : guideAnswer(q); if(ga) return ga;
   if(!s.t) return `Hi ${first}! You haven't decided on a trip yet. Swipe a deck, pick your favourite, and I can help with the day-by-day, your budget and your stops.`;
   const t = s.t, it = s.it, b = budgetInfo(t), pp = tripPlaces(t, it), style = (s.prof || {}).travelStyle;
   const dm = L.match(/day\s*(\d+)/);
@@ -2246,7 +2280,7 @@ let echoClearAsk = false;
 function echoClear(go){ if(go === undefined){ echoClearAsk = true; keepScroll(render); return; } if(go){ saveChat(currentUser().id, []); echoError = null; toast("Chat cleared"); } echoClearAsk = false; keepScroll(render); }
 function viewEcho(){
   const s = echoState();
-  return shell("echo", `<div class="chat-head"><div><div class="mega" style="font-size:2.4rem">Echo</div><small>${s.t ? "Chatting about " + esc(s.it.place) : "Your travel concierge, ask anything"}</small></div>${echoClearAsk ? `<span class="confirm" style="flex:0 1 auto">Clear chat?<button type="button" onclick="echoClear(true)">Yes</button><button type="button" onclick="echoClear(false)">Keep</button></span>` : `<button type="button" class="lnk" onclick="echoClear()">Clear chat</button>`}</div>
+  return shell("echo", `<div class="chat-head"><div><div class="mega" style="font-size:2.4rem">Echo</div><small>${s.t ? "Chatting about " + esc(s.it.place) : "Your travel concierge, ask anything"}</small><button type="button" class="chat-live" onclick="proGo('live')" style="margin-top:.5rem">🎙️ Talk live ${PRO_PILL}</button></div>${echoClearAsk ? `<span class="confirm" style="flex:0 1 auto">Clear chat?<button type="button" onclick="echoClear(true)">Yes</button><button type="button" onclick="echoClear(false)">Keep</button></span>` : `<button type="button" class="lnk" onclick="echoClear()">Clear chat</button>`}</div>
     <div id="chatMsgs" class="chat-msgs">${echoMsgsHtml()}</div>
     <div class="chat-dock"><div class="ichips chat-chips">${ECHO_CHIPS.map(c => `<button type="button" class="ichip" onclick="echoSend('${c}')">${c}</button>`).join("")}</div>
       <form class="chat-form" onsubmit="return echoSubmit(event)"><input id="chatIn" class="plain-in" type="text" maxlength="1500" autocomplete="off" placeholder="Ask Echo anything" aria-label="Message Echo"><button class="btn dark" type="submit">Send</button></form></div>`);
@@ -2282,7 +2316,8 @@ function viewDashboard(){
   const acts = [...D.ex.map((e, i) => ({d:e.date, o:i, t:`Spent ${fmtAmt(e.amount)} on ${e.category}${e.note ? " · " + e.note : ""}`})),
     ...D.visited.map((v, i) => ({d:v.visitedOn || "", o:1000 + i, t:`Visited ${v.name}${v.rating ? " " + "★".repeat(v.rating) : ""}`}))]
     .sort((a, b) => b.d.localeCompare(a.d) || b.o - a.o).slice(0, 6);
-  return shell("dashboard", `${persona}
+  const dna = `<button type="button" class="dna-card" onclick="proGo('dna')"><i>🧬</i><span><b>Your Travel DNA</b><small>${isPro() ? "Your swipes, decoded into a travel personality" : "Decode your swipes into a travel personality · Pro"}</small></span><em>${isPro() ? "→" : "🔒"}</em></button>`;
+  return shell("dashboard", `${persona}${dna}
     <div class="tiles"><div><span>Trips planned</span><b>${D.trips.length}</b></div><div><span>Places visited</span><b>${D.visited.length}</b></div><div><span>States covered</span><b>${D.states.size}</b></div><div><span>Total spent</span><b>${fmtAmt(D.spent)}</b></div></div>
     <h3 class="sub-h" style="margin-top:1.6rem">Your map</h3><div id="map" class="map-box"><p class="note" style="padding:1rem">Loading map…</p></div>
     <div class="legend"><span><i style="background:#1d9d5a"></i>Visited</span><span><i style="background:#8a8a8a"></i>Wishlist</span></div>
@@ -2827,7 +2862,7 @@ function doJoin(e, rawCode){
      ============================================================ -->
 <script>
 let sb = null;   // Supabase client (Auth + data); created in boot()
-const SYNC_KEYS = ["tfl_profiles","tfl_onboarding_draft","tfl_trips","tfl_groups","tfl_plan_draft","tfl_joined","tfl_expenses","tfl_places","tfl_places_seeded","tfl_chat","tfl_cloud_meta"];
+const SYNC_KEYS = ["tfl_profiles","tfl_onboarding_draft","tfl_trips","tfl_groups","tfl_plan_draft","tfl_joined","tfl_expenses","tfl_places","tfl_places_seeded","tfl_chat","tfl_cloud_meta","tfl_pro"];
 const K_OWNER = "tfl_owner", K_DIRTY = "tfl_dirty";
 const dirtyGen = {};
 let saveTimer = null, suppressSave = false, flushingState = null, lastSaveToast = 0;
@@ -2942,6 +2977,8 @@ async function boot(){
 }
 </script>
 
+<script src="pro.js"></script>
+
 <!-- ============================================================
      SECTION 4 — ROUTER (hash routing)
      ============================================================ -->
@@ -2957,7 +2994,8 @@ const ROUTES = {
   "/app/budget":    {view:viewBudget,    app:true},
   "/app/places":    {view:viewPlaces,    app:true},
   "/app/echo":      {view:viewEcho,      app:true, after:afterEcho},
-  "/app/dashboard": {view:viewDashboard, app:true, after:afterDashboard}
+  "/app/dashboard": {view:viewDashboard, app:true, after:afterDashboard},
+  "/app/pro":       {view:viewPro,       app:true}
 };
 const DYN = [   // parameterised routes: view(...captures)
   {re:/^\/itinerary\/(\d+)$/,              view:viewItinerary},
